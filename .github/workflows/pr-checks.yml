@@ -103,7 +103,8 @@ jobs:
 
   e2e:
     name: E2E smoke (wp-env + Playwright)
-    runs-on: ubuntu-latest
+    # The locked Playwright version doesn't support ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
     needs: static
     timeout-minutes: 15
     steps:
