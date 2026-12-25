@@ -34,7 +34,8 @@ $wps_modules = [
     'fonts',          // self-hosted woff2 (preload + @font-face), CDN fallback
     'i18n',           // Polylang-ready language switching
     'i18n-router',    // optional path-prefix router (/ua,/en) — no-op until wps_i18n_langs configured
-    'security',       // XML-RPC off, user enumeration block, REST hardening
+    'security',       // XML-RPC off, WP version hidden, optional login rate limit
+    'user-privacy',   // no usernames in author URLs, sitemap, REST, feeds or classes
     'mail-from',      // outbound From fix (deliverability) — home_url-derived, filterable
     'roles',          // deny unfiltered_html + customize to non-admins; client-role template
     'admin',          // admin-area cleanups, login branding, role caps

@@ -92,7 +92,7 @@ Then open <http://localhost:8888> (`admin` / `password`).
 |---|---|
 | Blocks | 16 ACF blocks, one folder each. A generic `section` container holds small blocks such as `feature-card` and `stat-tile`; others (`hero`, `gallery`, `accordion`…) work on their own. `npm run scaffold -- <slug>` generates a new one. |
 | Performance | Content-hashed assets with long-cache rules for Apache and LiteSpeed, preloaded self-hosted fonts, WebP companions served through `<picture>`, code-split slider. |
-| Security | XML-RPC off, user enumeration blocked, file editor off, no unfiltered HTML for non-admins. Optional: login rate limit, and forced 2FA when the Two-Factor plugin is active. |
+| Security | XML-RPC off, usernames hidden from author URLs, sitemap, REST and feeds ([limits](docs/WORKFLOW.md#username-privacy)), file editor off, no unfiltered HTML for non-admins. Optional: login rate limit, and forced 2FA when the Two-Factor plugin is active. |
 | SEO | Description, Open Graph, canonical and JSON-LD output. It steps aside when an SEO plugin such as Yoast is active. |
 | Analytics | Optional GTM or GA4 with Consent Mode v2 set to "denied" by default. The consent banner itself is not included. |
 | Forms | AJAX contact handler with nonce, honeypot, rate limit and optional reCAPTCHA v3, plus a spam filter for Contact Form 7. The form markup is up to each project. |

@@ -93,7 +93,7 @@ These are the **PR gates** (`.github/workflows/pr-checks.yml`, on every PR to
 | Build | `npm run build` | Production build succeeds (exits non-zero on error) |
 | PHP syntax | `php -l` on every file | Parses on PHP 8.1, 8.2, 8.3 and 8.4 |
 | Client IP tests | `npm run test:php` | Trusted-proxy handling and the per-IP rate limit, on PHP 8.1 to 8.4 |
-| E2E smoke | `npm run test:e2e` | Homepage loads in a real WordPress (wp-env) without console errors; usernames and the rate limit stay protected |
+| E2E smoke | `npm run test:e2e` | Homepage loads in a real WordPress (wp-env) without console errors; usernames stay private, the editor still works and the rate limit holds |
 
 Run the whole local pre-flight before pushing:
 
@@ -236,6 +236,30 @@ define('WPS_TRUSTED_PROXIES', [
 To check it, submit the form from two networks, such as Wi-Fi and mobile data. Reaching the
 limit on one must not block the other. The code is in `inc/client-ip.php`; use
 `wps_client_ip()` in your own handlers instead of reading headers.
+
+### Username privacy
+
+`inc/user-privacy.php` stops WordPress from showing login names to visitors:
+
+| Place | What visitors get |
+|---|---|
+| `/author/<name>/`, `?author=N` | A redirect to the homepage, the same for real and made-up authors, logged in or not |
+| `/wp-sitemap-users-1.xml` | 404; the users sitemap is removed |
+| REST `/wp/v2/users`, and authors through `?_embed` | "Authentication required", the same for every ID. Accounts that can edit posts or list users keep access, so the block editor works |
+| Feeds, bylines, core author blocks, comments | The display name, or the site name when the display name is the login name |
+| Author links, comment classes, oEmbed | No author slug |
+
+**What it does not cover:**
+
+- **The login and password reset forms** (`wp-login.php`) still give a different message for an
+  existing username, so a guess can be confirmed there. Use strong passwords, two-factor login and
+  the login limit (`WPS_LOGIN_RATE_LIMIT`; it does not limit password resets).
+- **Accounts that can edit posts** can see other users, because the editor needs them.
+- **Plugins** that print user data on their own, such as an SEO plugin's author schema. Check the
+  finished site after adding one.
+- **Names people type themselves**, such as a login name in a post or a display name that is only
+  similar to the login. Give each account a display name that differs from its login.
+- **Public user IDs.** REST still shows the numeric author ID of a post, but no name for it.
 
 ---
 

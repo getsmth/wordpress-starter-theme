@@ -10,6 +10,9 @@ Notable changes to this theme. Versions follow [Semantic Versioning](https://sem
   It is read only when the request comes from a proxy listed in `WPS_TRUSTED_PROXIES`. **Sites behind
   Cloudflare or another proxy must set this constant**, otherwise all visitors share one limit. See
   [Behind a proxy or CDN](docs/WORKFLOW.md#behind-a-proxy-or-cdn).
+- Usernames no longer show in the sitemap, REST embeds, feeds, author links or comment classes, and
+  author URLs answer the same for real and made-up names. The login form can still confirm a
+  username. See [Username privacy](docs/WORKFLOW.md#username-privacy).
 
 ### Changed
 
