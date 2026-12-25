@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "acf/section",
+  "title": "Section",
+  "description": "Generic section container with background, overlay, padding, max-width and an InnerBlocks slot. The primary building block for porting prototype HTML into the editor.",
+  "category": "wp-starter",
+  "icon": "align-wide",
+  "keywords": ["section", "container", "layout", "wrapper"],
+  "supports": {
+    "anchor": true,
+    "align": ["wide", "full"],
+    "html": false,
+    "jsx": true
+  },
+  "acf": {
+    "mode": "auto",
+    "renderTemplate": "template.php"
+  },
+  "textdomain": "wp-starter"
+}

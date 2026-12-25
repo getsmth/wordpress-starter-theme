@@ -1,0 +1,54 @@
+{
+  "name": "wordpress-starter-theme",
+  "version": "0.5.2",
+  "private": true,
+  "description": "WordPress starter theme with ACF Pro blocks and a Vite build.",
+  "license": "GPL-2.0-or-later",
+  "author": "Mykyta Tkach",
+  "homepage": "https://github.com/getsmth/wordpress-starter-theme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getsmth/wordpress-starter-theme.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build",
+    "lint": "npm run lint:js && npm run lint:css && npm run lint:php",
+    "lint:js": "eslint .",
+    "lint:css": "stylelint \"src/**/*.scss\" \"blocks/**/*.scss\"",
+    "lint:css:fix": "stylelint \"src/**/*.scss\" \"blocks/**/*.scss\" --fix",
+    "lint:php": "composer phpstan",
+    "lint:acf-first": "bash bin/check-acf-first.sh",
+    "format": "prettier --write \"src/**/*.{js,scss}\" \"blocks/**/*.{js,scss}\" \"*.{js,json,md}\"",
+    "format:check": "prettier --check \"src/**/*.{js,scss}\" \"blocks/**/*.{js,scss}\"",
+    "scaffold": "php bin/scaffold-block.php",
+    "fonts": "bash bin/vendor-fonts.sh",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:e2e": "TEST_URL=http://localhost:8888 playwright test",
+    "env:start": "wp-env start",
+    "env:stop": "wp-env stop",
+    "lighthouse": "lhci autorun --config=lighthouserc.cjs",
+    "check:all": "npm run lint:acf-first && npm run lint && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@lhci/cli": "^0.15.1",
+    "@playwright/test": "^1.60.0",
+    "@wordpress/env": "^11.8.0",
+    "eslint": "^10.4.1",
+    "globals": "^17.6.0",
+    "prettier": "^3.4.0",
+    "sass": "^1.81.0",
+    "stylelint": "^17.13.0",
+    "stylelint-config-standard-scss": "^17.0.0",
+    "vite": "^8.0.16"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "dependencies": {
+    "swiper": "^12.2.0"
+  }
+}

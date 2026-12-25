@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "acf/instagram-feed",
+  "title": "Instagram Feed",
+  "description": "Grid of recent Instagram posts. Pulls via the `wps_instagram_feed_items` filter — each project wires its own data source.",
+  "category": "wp-starter",
+  "icon": "instagram",
+  "keywords": ["instagram", "social", "feed", "gallery"],
+  "supports": {
+    "anchor": true,
+    "align": false,
+    "html": false,
+    "jsx": true
+  },
+  "acf": {
+    "mode": "auto",
+    "renderTemplate": "template.php"
+  },
+  "textdomain": "wp-starter"
+}

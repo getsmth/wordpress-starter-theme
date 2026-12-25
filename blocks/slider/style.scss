@@ -1,0 +1,82 @@
+/* ============================================================
+   Block: Slider (acf/slider) — Swiper carousel.
+   Auto-bundled into the front-end CSS via src/main.js glob; the
+   Swiper library itself is the separate, on-demand src/js/slider.js chunk.
+   ============================================================ */
+.block-slider-section {
+  padding: var(--section-y) 0;
+  --swiper-theme-color: var(--color-brand);
+}
+.block-slider__header {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 48px;
+}
+.block-slider__title {
+  margin-top: 8px;
+}
+
+.block-slider .swiper {
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.block-slider .swiper-slide img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+}
+
+.block-slider__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+.block-slider__controls .swiper-pagination {
+  position: static;
+  width: auto;
+  display: inline-flex;
+  gap: 8px;
+}
+.block-slider__btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--g200);
+  background: var(--white);
+  color: var(--g900);
+  font-size: 22px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background 0.2s,
+    transform 0.2s var(--ease);
+}
+.block-slider__btn:hover {
+  color: var(--color-brand);
+  border-color: var(--color-brand);
+  background: var(--g050);
+}
+.block-slider__btn:active {
+  transform: scale(0.92);
+}
+.block-slider__btn.swiper-button-disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.block-slider__btn:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.block-slider__empty {
+  color: var(--g500);
+  text-align: center;
+  padding: 40px;
+}

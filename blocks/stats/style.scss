@@ -1,0 +1,56 @@
+/* ============================================================
+   Block: Stats
+   ============================================================ */
+.stats {
+  background: var(--g900);
+  color: #fff;
+}
+.stats__header {
+  text-align: center;
+  margin-bottom: 56px;
+}
+.stats__title {
+  color: #fff;
+}
+.stats__grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 32px;
+  text-align: center;
+}
+.stats__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.stats__value {
+  font-family: var(--font-heading);
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-accent);
+  letter-spacing: -0.02em;
+}
+.stats__suffix {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+.stats__label {
+  color: var(--g400);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+.stats__cta {
+  text-align: center;
+  margin-top: 48px;
+}
+.stats__cta .btn-ghost {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+.stats__cta .btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--color-accent);
+}

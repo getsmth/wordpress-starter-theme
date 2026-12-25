@@ -1,0 +1,72 @@
+# Theme-scoped rules. Deployed alongside the theme into
+# wp-content/themes/wp-starter/ (e.g. via FTP/CI).
+#
+# APACHE / LITESPEED ONLY. These directives (<Files>, mod_authz_core,
+# mod_headers, mod_expires, SetEnvIf) are read from per-directory .htaccess by
+# Apache and LiteSpeed. nginx does NOT read .htaccess — on an nginx host these
+# rules are silently ignored, so the equivalents below must be added to the
+# server block (otherwise deploy-manifest.json stays world-readable and the
+# build assets miss their long-cache headers). nginx equivalent:
+#
+#   # 1) Deny the deploy hash manifest (keep deploy-version.json public).
+#   location = /wp-content/themes/wp-starter/deploy-manifest.json { deny all; }
+#
+#   # 2) Long-cache content-hashed build output + woff2 fonts.
+#   location ~* /wp-content/themes/wp-starter/assets/dist/.*\.(css|js)$ {
+#       add_header Cache-Control "public, max-age=31536000, immutable";
+#   }
+#   location ~* /wp-content/themes/wp-starter/.*\.woff2$ {
+#       add_header Cache-Control "public, max-age=31536000, immutable";
+#   }
+
+# ---------------------------------------------------------------------------
+# 1) Deny HTTP access to the deploy hash manifest.
+#
+# deploy-manifest.json lists the full theme file tree + per-file SHA256. It is
+# consumed server-side by inc/deploy-info.php (the ?wps-deploy-status=1 drift
+# endpoint), so it must stay ON DISK but must NOT be world-readable — the file
+# tree + build fingerprint is an information-disclosure vector.
+#
+# deploy-version.json is intentionally LEFT public: CI smoke tests fetch it
+# over HTTP to verify the deployed commit SHA, and the X-WPS-Deploy-Commit
+# liveness check relies on the same marker. Do NOT deny it here.
+# ---------------------------------------------------------------------------
+<Files "deploy-manifest.json">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</Files>
+
+# ---------------------------------------------------------------------------
+# 2) Immutable caching for content-hashed assets.
+#
+# The Vite build emits content-hashed filenames into assets/dist/ (a content
+# change produces a new filename, hence a new URL), so those files are
+# effectively immutable. Self-hosted woff2 fonts are likewise fingerprinted by
+# filename. One year + immutable kills revalidation round-trips on repeat
+# visits.
+#
+# Scope is deliberately narrow — only assets/dist/ build output and *.woff2.
+# Unhashed source assets (assets/css, assets/js, raw images) are left out so an
+# edit is never stranded behind a year-long cache. assets/dist/ is matched via
+# SetEnvIf on the request path (rather than <FilesMatch>, which is filename-only
+# and cannot key on a subdirectory); SetEnvIf works on both Apache 2.2/2.4 and
+# LiteSpeed, unlike an "expr=" Header condition.
+# ---------------------------------------------------------------------------
+<IfModule mod_setenvif.c>
+    SetEnvIf Request_URI "/assets/dist/.+\.(css|js)$" WPS_IMMUTABLE=1
+    SetEnvIf Request_URI "\.woff2$"                    WPS_IMMUTABLE=1
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=31536000, immutable" env=WPS_IMMUTABLE
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>

@@ -1,0 +1,289 @@
+/* ============================================================
+   Style Guide (template-styleguide.php) — demo chrome + prose.
+   All scoped under .wps-styleguide so it stays inert elsewhere.
+   ============================================================ */
+.wps-styleguide {
+  padding-bottom: var(--section-y);
+
+  /* ----- Hero ----- */
+  .sg-hero {
+    padding: 72px 0 8px;
+    border-bottom: 1px solid var(--g200);
+    margin-bottom: 48px;
+  }
+  .sg-hero h1 {
+    margin: 8px 0 16px;
+  }
+  .sg-lead {
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    color: var(--g700);
+    line-height: 1.6;
+    max-width: 60ch;
+  }
+  .sg-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin-top: 28px;
+  }
+  .sg-toc a {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--g700);
+    padding: 6px 14px;
+    border: 1px solid var(--g200);
+    border-radius: 999px;
+    transition:
+      color 0.2s,
+      border-color 0.2s,
+      background 0.2s;
+  }
+  .sg-toc a:hover {
+    color: var(--color-brand);
+    border-color: var(--color-brand);
+    background: var(--g050);
+  }
+
+  /* ----- Section scaffold ----- */
+  .sg-section {
+    padding: 0 0 64px;
+    margin: 0 0 64px;
+    border-bottom: 1px solid var(--g100);
+    scroll-margin-top: 88px;
+  }
+  .sg-section:last-child {
+    border-bottom: 0;
+  }
+  .sg-section__title {
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    margin-bottom: 8px;
+  }
+  .sg-section__sub {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--g500);
+    margin: 32px 0 16px;
+  }
+  .sg-note {
+    color: var(--g500);
+    font-size: 14px;
+    margin-bottom: 28px;
+    max-width: 70ch;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    background: var(--g100);
+    color: var(--g800);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+  }
+
+  /* ----- Colours ----- */
+  .sg-swatches {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 16px;
+  }
+  .sg-swatch {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border: 1px solid var(--g200);
+    border-radius: var(--radius);
+    overflow: hidden;
+    padding-bottom: 12px;
+  }
+  .sg-swatch__chip {
+    display: block;
+    height: 72px;
+    border-bottom: 1px solid var(--g200);
+  }
+  .sg-swatch__name {
+    font-weight: 600;
+    font-size: 14px;
+    padding: 10px 12px 0;
+  }
+  .sg-swatch__var,
+  .sg-swatch__hex {
+    font-size: 12px;
+    background: none;
+    padding: 0 12px;
+    color: var(--g500);
+  }
+
+  /* ----- Typography rows ----- */
+  .sg-type-row {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 24px;
+    align-items: baseline;
+    padding: 18px 0;
+    border-top: 1px solid var(--g100);
+  }
+  .sg-type-row:first-of-type {
+    border-top: 0;
+  }
+  .sg-type-row__label {
+    font-size: 12px;
+    color: var(--g500);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    line-height: 1.5;
+  }
+  .sg-type-row__sample {
+    margin: 0;
+    max-width: 60ch;
+  }
+  h5 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.15rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  h6 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* ----- Prose / rich text ----- */
+  .sg-prose {
+    max-width: var(--container-narrow);
+    color: var(--g800);
+    line-height: 1.75;
+  }
+  .sg-prose > * + * {
+    margin-top: 18px;
+  }
+  .sg-prose h3 {
+    font-size: 1.4rem;
+    margin-top: 36px;
+  }
+  .sg-prose h4 {
+    font-size: 1.1rem;
+    margin-top: 28px;
+  }
+  .sg-prose a {
+    color: var(--color-brand);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .sg-prose ul,
+  .sg-prose ol {
+    padding-left: 1.4em;
+  }
+  .sg-prose li + li {
+    margin-top: 6px;
+  }
+  .sg-prose ul ul {
+    margin-top: 6px;
+  }
+  .sg-prose blockquote {
+    border-left: 3px solid var(--color-brand);
+    background: var(--g050);
+    padding: 16px 20px;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    color: var(--g700);
+  }
+  .sg-prose blockquote cite {
+    display: block;
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--g500);
+    font-style: normal;
+  }
+  .sg-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .sg-prose th,
+  .sg-prose td {
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--g200);
+  }
+  .sg-prose thead th {
+    background: var(--g050);
+    font-weight: 600;
+    color: var(--g700);
+  }
+  .sg-prose pre {
+    background: var(--g900);
+    color: var(--g100);
+    padding: 18px 20px;
+    border-radius: var(--radius);
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .sg-prose pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+    font-size: inherit;
+  }
+  .sg-prose hr {
+    border: 0;
+    border-top: 1px solid var(--g200);
+    margin: 28px 0;
+  }
+
+  /* ----- Rows (buttons) ----- */
+  .sg-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+  }
+  .sg-row + .sg-row {
+    margin-top: 20px;
+  }
+  .sg-row--dark {
+    background: var(--g900);
+    padding: 24px;
+    border-radius: var(--radius);
+  }
+
+  /* ----- Forms ----- */
+  .sg-form {
+    max-width: var(--container-narrow);
+  }
+  .sg-fieldset {
+    border: 1px solid var(--g200);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .sg-fieldset legend {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--g700);
+    padding: 0 6px;
+  }
+  .sg-choice {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    font-weight: 400;
+  }
+  .sg-choice + .sg-choice {
+    margin-top: 8px;
+  }
+  .sg-choice input {
+    width: auto;
+  }
+
+  @media (max-width: 640px) {
+    .sg-type-row {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+  }
+}

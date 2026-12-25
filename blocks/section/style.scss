@@ -1,0 +1,132 @@
+/* ============================================================
+   Block: Section (acf/section) — layout container + optional background-media layer
+   Auto-bundled into the front-end CSS via src/main.js glob.
+   ============================================================ */
+/* ── Section container ──────────────────────────────────────────────────── */
+
+.wps-section {
+  position: relative;
+  isolation: isolate;
+}
+.wps-section--pad-none {
+  padding-block: 0;
+}
+.wps-section--pad-tight {
+  padding-block: var(--wps-pad-tight);
+}
+.wps-section--pad-normal {
+  padding-block: var(--wps-pad-normal);
+}
+.wps-section--pad-loose {
+  padding-block: var(--wps-pad-loose);
+}
+
+.wps-section__container {
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+.wps-section__container--narrow {
+  max-width: var(--wps-container-narrow);
+}
+.wps-section__container--default {
+  max-width: var(--wps-container);
+}
+.wps-section__container--wide {
+  max-width: var(--wps-container-wide);
+}
+.wps-section__container--full {
+  max-width: none;
+  padding-inline: 0;
+}
+
+.wps-section__header {
+  margin-block-end: var(--wps-gap-lg);
+  display: grid;
+  gap: var(--wps-gap-sm);
+}
+.wps-section__eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin: 0;
+}
+.wps-section__title {
+  margin: 0;
+}
+.wps-section__intro {
+  margin: 0;
+  max-width: 60ch;
+}
+
+.wps-section__inner {
+  display: grid;
+  gap: var(--wps-gap-md);
+}
+.wps-section__inner--stack {
+  grid-template-columns: 1fr;
+}
+.wps-section__inner--grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+.wps-section__inner--grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.wps-section__inner--grid-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+.wps-section__inner--auto-fit {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+@media (max-width: 980px) {
+  .wps-section__inner--grid-3,
+  .wps-section__inner--grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .wps-section__inner--grid-2,
+  .wps-section__inner--grid-3,
+  .wps-section__inner--grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Section bg layer (shared with inc/section-bg.php) ──────────────────── */
+
+.has-wps-section-bg {
+  color: #fff;
+}
+.wps-section-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.wps-section-bg__media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wps-section-bg--pos-top .wps-section-bg__media {
+  object-position: top;
+}
+.wps-section-bg--pos-bottom .wps-section-bg__media {
+  object-position: bottom;
+}
+.wps-section-bg__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+.wps-section-bg--overlay-subtle .wps-section-bg__overlay {
+  background: rgba(0, 0, 0, 0.2);
+}
+.wps-section-bg--overlay-medium .wps-section-bg__overlay {
+  background: rgba(0, 0, 0, 0.4);
+}
+.wps-section-bg--overlay-strong .wps-section-bg__overlay {
+  background: rgba(0, 0, 0, 0.65);
+}

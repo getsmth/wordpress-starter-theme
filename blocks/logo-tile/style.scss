@@ -1,0 +1,31 @@
+/* ============================================================
+   Block: Logo Tile (acf/logo-tile) — logo cell with mono / mono-dark variants
+   Auto-bundled into the front-end CSS via src/main.js glob.
+   ============================================================ */
+/* ── Logo tile ──────────────────────────────────────────────────────────── */
+
+.wps-logo-tile {
+  display: grid;
+  place-items: center;
+  padding: var(--wps-gap-sm);
+  min-height: 80px;
+  transition: opacity 0.2s ease;
+}
+.wps-logo-tile__img {
+  max-width: 100%;
+  max-height: 60px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+a.wps-logo-tile:hover {
+  opacity: 0.7;
+}
+.wps-logo-tile--mono .wps-logo-tile__img {
+  filter: brightness(0);
+  opacity: 0.6;
+}
+.wps-logo-tile--mono-dark .wps-logo-tile__img {
+  filter: brightness(0) invert(1);
+  opacity: 0.8;
+}

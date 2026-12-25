@@ -1,0 +1,30 @@
+# Staging deploy — calls the reusable pipeline on every push to main.
+# INACTIVE EXAMPLE. Rename to deploy-staging.yml + fill in remote_wp_path / stage_url to activate.
+# Set repo variable STAGING_DEPLOY_ENABLED=true to actually deploy (else lint-only).
+name: Deploy (staging)
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: true
+
+jobs:
+  staging:
+    uses: ./.github/workflows/deploy-reusable.yml
+    with:
+      environment: staging
+      remote_wp_path: "~/domains/staging.example.com/public_html"
+      stage_url: "https://staging.example.com"
+      theme_slug: wp-starter
+      enabled: ${{ vars.STAGING_DEPLOY_ENABLED }}
+    secrets:
+      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_PORT: ${{ secrets.SSH_PORT }}
+      SSH_HOST_KEY: ${{ secrets.SSH_HOST_KEY }}
+      WPS_DEPLOY_STATUS_TOKEN: ${{ secrets.WPS_DEPLOY_STATUS_TOKEN }}

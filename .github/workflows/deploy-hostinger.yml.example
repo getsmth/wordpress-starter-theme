@@ -1,0 +1,239 @@
+name: Deploy Theme To Hostinger
+
+# INACTIVE EXAMPLE. Hostinger FTP deploy template — duplicate to deploy-hostinger.yml in your
+# project and fill the placeholders below.
+#
+# Required secrets:
+#   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD — Hostinger FTP creds
+#   ACF_PRO_KEY                              — optional, for ACF Pro auto-update
+#   WPS_DEPLOY_STATUS_TOKEN                  — optional shared secret matching the
+#       WPS_DEPLOY_STATUS_TOKEN constant in wp-config.php; lets the smoke test read
+#       the admin-gated drift JSON. Omit it and the drift check is skipped.
+#
+# Required edits:
+#   - THEME_SLUG               → replace with your project theme slug
+#   - REMOTE_HOST_PATH         → replace with your Hostinger /domains/<...>.hostingersite.com/public_html path
+#   - STAGE_URL                → replace with your staging URL
+#   - Smoke test selectors / strings → tune to your homepage
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "wp-content/themes/THEME_SLUG/**"
+      - ".github/workflows/deploy-hostinger.yml"
+  workflow_dispatch:
+
+env:
+  THEME_SLUG: THEME_SLUG
+  REMOTE_HOST_PATH: /domains/REPLACE-ME.hostingersite.com/public_html
+  STAGE_URL: https://REPLACE-ME.hostingersite.com
+
+jobs:
+  lint:
+    name: Lint (CSS + PHP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: wp-content/themes/${{ env.THEME_SLUG }}/package-lock.json
+      - name: Install Node deps
+        working-directory: wp-content/themes/${{ env.THEME_SLUG }}
+        run: npm ci
+      - name: Stylelint
+        working-directory: wp-content/themes/${{ env.THEME_SLUG }}
+        run: npm run lint:css
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+          coverage: none
+      - name: Install Composer deps
+        working-directory: wp-content/themes/${{ env.THEME_SLUG }}
+        run: composer install --no-progress --no-interaction --prefer-dist
+      - name: PHPStan
+        working-directory: wp-content/themes/${{ env.THEME_SLUG }}
+        run: composer phpstan
+
+  deploy:
+    name: Build + FTP deploy
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: wp-content/themes/${{ env.THEME_SLUG }}/package-lock.json
+
+      - name: Install Node deps
+        working-directory: wp-content/themes/${{ env.THEME_SLUG }}
+        run: npm ci
+
+      - name: Build assets
+        working-directory: wp-content/themes/${{ env.THEME_SLUG }}
+        run: npm run build
+
+      - name: Write deploy marker
+        working-directory: wp-content/themes/${{ env.THEME_SLUG }}
+        run: |
+          set -euo pipefail
+          cat > deploy-version.json <<JSON
+          {
+            "sha": "${GITHUB_SHA}",
+            "branch": "${GITHUB_REF_NAME}",
+            "run_id": "${GITHUB_RUN_ID}",
+            "run_attempt": "${GITHUB_RUN_ATTEMPT}",
+            "deployed_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "repository": "${GITHUB_REPOSITORY}"
+          }
+          JSON
+          cat deploy-version.json
+
+      - name: Write deploy hash manifest
+        working-directory: wp-content/themes/${{ env.THEME_SLUG }}
+        run: |
+          set -euo pipefail
+          php inc/deploy-manifest.php --root "$(pwd)" --sha "$GITHUB_SHA" > deploy-manifest.json
+          jq '{schema, sha, generated_at, file_count}' deploy-manifest.json
+
+      - name: Deploy theme over FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: 21
+          protocol: ftps
+          local-dir: ./wp-content/themes/${{ env.THEME_SLUG }}/
+          server-dir: ${{ env.REMOTE_HOST_PATH }}/wp-content/themes/${{ env.THEME_SLUG }}/
+          state-name: .ftp-deploy-sync-state-v1.json
+          log-level: minimal
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/.vscode/**
+            **/.idea/**
+            **/node_modules/**
+            **/assets/scss/**
+            **/build/**
+            **/tests/**
+            **/test-results/**
+            **/playwright-report/**
+            **/.lighthouseci/**
+            **/playwright.config.js
+            **/lighthouserc.cjs
+            **/.stylelintrc.json
+            **/.stylelintcache
+            **/phpstan.neon
+            **/phpstan-baseline.neon
+            **/composer.lock
+            **/package.json
+            **/package-lock.json
+            **/README.md
+            **/CHANGELOG.md
+            **/docs/**
+            **/*.map
+            **/*.local
+            **/.ftp-deploy-sync-state*.json
+
+      - name: Purge LiteSpeed cache
+        run: |
+          mkdir -p cache-purge
+          cat > cache-purge/wps-purge-deploy.php <<'PHP'
+          <?php
+          /* Plugin Name: WPS Deploy Cache Purge (one-shot) */
+          add_action('init', static function (): void {
+              if (function_exists('do_action')) do_action('litespeed_purge_all');
+              if (function_exists('wp_cache_flush')) wp_cache_flush();
+              @unlink(__FILE__);
+          }, 1);
+          PHP
+
+          curl --silent --ftp-create-dirs \
+            --user "${{ secrets.FTP_USERNAME }}:${{ secrets.FTP_PASSWORD }}" \
+            --upload-file cache-purge/wps-purge-deploy.php \
+            "ftp://${{ secrets.FTP_SERVER }}${{ env.REMOTE_HOST_PATH }}/wp-content/mu-plugins/wps-purge-deploy.php" || true
+
+          sleep 2
+          curl --silent --max-time 15 "${{ env.STAGE_URL }}/wp-cron.php?doing_wp_cron" --output /dev/null || true
+          echo "cache purge triggered"
+
+  smoke:
+    name: Stage smoke test
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for cache purge to propagate
+        run: sleep 20
+
+      - name: Smoke test — deploy marker + key pages
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+          STAGE_URL: ${{ env.STAGE_URL }}
+          THEME_SLUG: ${{ env.THEME_SLUG }}
+          DEPLOY_STATUS_TOKEN: ${{ secrets.WPS_DEPLOY_STATUS_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          fetch_with_retry() {
+            local url="$1" attempt out status body
+            for attempt in 1 2 3 4 5 6 7; do
+              out=$(curl -sS -L -w "\n---HTTP-STATUS:%{http_code}---" "$url") || true
+              status="${out##*---HTTP-STATUS:}"; status="${status%%---*}"
+              body="${out%$'\n'---HTTP-STATUS:*}"
+              if [[ "$status" == "200" ]]; then
+                printf '%s' "$body"; return 0
+              fi
+              >&2 echo "⚠ ${url}: attempt ${attempt} → HTTP ${status}, retrying in $((attempt * 3))s"
+              sleep $((attempt * 3))
+            done
+            >&2 echo "✗ ${url}: failed after 7 attempts (last HTTP ${status})"
+            return 1
+          }
+
+          MARKER_URL="${STAGE_URL}/wp-content/themes/${THEME_SLUG}/deploy-version.json?run=${GITHUB_RUN_ID}"
+          echo "→ ${MARKER_URL}"
+          MARKER=$(fetch_with_retry "$MARKER_URL")
+          echo "$MARKER"
+          if ! echo "$MARKER" | jq -e --arg expected "$EXPECTED_SHA" '.sha == $expected' >/dev/null; then
+            echo "✗ deployed marker does not match this GitHub SHA (${EXPECTED_SHA})"
+            exit 1
+          fi
+          echo "✓ deploy marker matches ${EXPECTED_SHA}"
+
+          if [[ -n "${DEPLOY_STATUS_TOKEN:-}" ]]; then
+            STATUS_URL="${STAGE_URL}/?wps-deploy-status=1&token=${DEPLOY_STATUS_TOKEN}&run=${GITHUB_RUN_ID}"
+            echo "→ ${STAGE_URL}/?wps-deploy-status=1 (token redacted)"
+            STATUS=$(fetch_with_retry "$STATUS_URL")
+            echo "$STATUS" | jq .
+            if ! echo "$STATUS" | jq -e --arg expected "$EXPECTED_SHA" '.ok == true and .sha == $expected and .sha_matches_manifest == true' >/dev/null; then
+              echo "✗ deploy drift check failed"
+              exit 1
+            fi
+            echo "✓ deploy drift check passed"
+          else
+            echo "ℹ drift check skipped — set the WPS_DEPLOY_STATUS_TOKEN secret"
+            echo "  (and the matching wp-config.php constant) to enable it."
+          fi
+
+          check_page() {
+            local path="$1" must_contain="$2" url="${STAGE_URL}${path}" body
+            echo "→ ${url}"
+            body=$(fetch_with_retry "$url")
+            if [[ -n "$must_contain" ]] && ! grep -q "$must_contain" <<<"$body"; then
+              echo "✗ ${path} missing expected content: '${must_contain}'"
+              exit 1
+            fi
+            echo "✓ ${path} OK"
+          }
+
+          # Tune this — pick a string you know is on the homepage.
+          check_page "/" ""
+          echo "Smoke checks passed ✓"

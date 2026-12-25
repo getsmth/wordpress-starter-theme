@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "acf/partners-marquee",
+  "title": "Partners Marquee",
+  "description": "Continuous-scroll logo strip — partners, clients, certifications.",
+  "category": "wp-starter",
+  "icon": "groups",
+  "keywords": ["partners", "clients", "logos", "marquee", "carousel"],
+  "supports": {
+    "anchor": true,
+    "align": false,
+    "html": false,
+    "jsx": true
+  },
+  "acf": {
+    "mode": "auto",
+    "renderTemplate": "template.php"
+  },
+  "textdomain": "wp-starter"
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "acf/services",
+  "title": "Services",
+  "description": "Grid of service offerings — icon, title, description, optional link.",
+  "category": "wp-starter",
+  "icon": "screenoptions",
+  "keywords": ["services", "offerings", "features", "grid"],
+  "supports": {
+    "anchor": true,
+    "align": false,
+    "html": false,
+    "jsx": true
+  },
+  "acf": {
+    "mode": "auto",
+    "renderTemplate": "template.php"
+  },
+  "textdomain": "wp-starter"
+}

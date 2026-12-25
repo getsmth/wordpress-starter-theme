@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "acf/before-after-slider",
+  "title": "Before / After Slider",
+  "description": "Draggable comparison slider for portfolio gallery (PPF, wraps, renovations, anything visual).",
+  "category": "wp-starter",
+  "icon": "image-flip-horizontal",
+  "keywords": ["before", "after", "comparison", "portfolio", "gallery", "slider"],
+  "supports": {
+    "anchor": true,
+    "align": false,
+    "html": false,
+    "jsx": true
+  },
+  "acf": {
+    "mode": "auto",
+    "renderTemplate": "template.php"
+  },
+  "textdomain": "wp-starter"
+}

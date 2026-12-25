@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "acf/hero",
+  "title": "Hero",
+  "description": "Above-the-fold hero with title, subtitle, primary CTA, and optional visual.",
+  "category": "wp-starter",
+  "icon": "align-center",
+  "keywords": ["hero", "banner", "intro"],
+  "supports": {
+    "anchor": true,
+    "align": false,
+    "html": false,
+    "jsx": true
+  },
+  "acf": {
+    "mode": "auto",
+    "renderTemplate": "template.php"
+  },
+  "textdomain": "wp-starter"
+}

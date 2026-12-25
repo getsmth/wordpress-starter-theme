@@ -1,0 +1,193 @@
+# Reusable deploy pipeline (SSH / rsync) — the 2-env standard:
+#   main → staging, production tag/branch → production.
+# Callers pass the target path + URL + per-env enable flag. Lint always runs;
+# build + deploy + smoke run only when `enabled` is "true".
+#
+# INACTIVE EXAMPLE. To activate, rename this file to deploy-reusable.yml and
+# .github/actions/deploy-ssh/action.yml.example to action.yml (the composite
+# action that installs the deploy key and the pinned host key).
+#
+# ── ONE-TIME SETUP (per repo) ─────────────────────────────────────────────────
+# Secrets (Settings → Secrets and variables → Actions → Secrets):
+#   SSH_PRIVATE_KEY  — deploy key (private half); public half in the server
+#                      user's ~/.ssh/authorized_keys
+#   SSH_HOST · SSH_USER · SSH_PORT(optional, default 22)
+#   SSH_HOST_KEY     — pinned known_hosts line (ssh-keyscan -p <port> <host>),
+#                      e.g. "ssh-ed25519 AAAAC3Nz..."
+#   WPS_DEPLOY_STATUS_TOKEN(optional) — enables the drift smoke check vs the
+#                      ?wps-deploy-status=1 endpoint (inc/deploy-info.php)
+# Variables (… → Variables) — per-env gates (default off):
+#   STAGING_DEPLOY_ENABLED = true   ·   PROD_DEPLOY_ENABLED = true
+# ──────────────────────────────────────────────────────────────────────────────
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: '"production" | "staging" (label only)'
+        type: string
+        required: true
+      remote_wp_path:
+        description: "WordPress root on the server (tilde expands server-side)"
+        type: string
+        required: true
+      stage_url:
+        description: "public URL of the deploy target"
+        type: string
+        required: true
+      theme_slug:
+        type: string
+        required: false
+        default: wp-starter
+      enabled:
+        description: '"true" to actually deploy (else lint-only)'
+        type: string
+        required: false
+        default: "false"
+    secrets:
+      SSH_PRIVATE_KEY: { required: true }
+      SSH_HOST: { required: true }
+      SSH_USER: { required: true }
+      SSH_PORT: { required: false }
+      SSH_HOST_KEY: { required: true }
+      WPS_DEPLOY_STATUS_TOKEN: { required: false }
+
+env:
+  THEME_SLUG: ${{ inputs.theme_slug }}
+  REMOTE_WP_PATH: ${{ inputs.remote_wp_path }}
+  STAGE_URL: ${{ inputs.stage_url }}
+
+jobs:
+  lint:
+    name: Lint (CSS · JS · PHP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint:css
+      - run: npm run lint:js
+      - run: npm run lint:acf-first
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.2", tools: "composer:v2", coverage: none }
+      - run: composer install --no-progress --no-interaction --prefer-dist
+      - run: composer phpstan
+
+  deploy:
+    name: Build + rsync deploy (${{ inputs.environment }})
+    needs: lint
+    runs-on: ubuntu-latest
+    if: inputs.enabled == 'true'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Build assets (Vite)
+        run: npm run build
+
+      - name: Write deploy marker + hash manifest
+        run: |
+          set -euo pipefail
+          cat > deploy-version.json <<JSON
+          {
+            "sha": "${GITHUB_SHA}",
+            "branch": "${GITHUB_REF_NAME}",
+            "environment": "${{ inputs.environment }}",
+            "run_id": "${GITHUB_RUN_ID}",
+            "deployed_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "repository": "${GITHUB_REPOSITORY}"
+          }
+          JSON
+          php inc/deploy-manifest.php --root "$(pwd)" --sha "$GITHUB_SHA" > deploy-manifest.json
+          php -r '$m=json_decode(file_get_contents("deploy-manifest.json"),true);printf("manifest: %d files, sha %s\n",$m["file_count"],substr($m["sha"],0,7));'
+
+      - name: SSH setup (pinned host key + backoff)
+        uses: ./.github/actions/deploy-ssh
+        with:
+          ssh-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          ssh-host: ${{ secrets.SSH_HOST }}
+          ssh-port: ${{ secrets.SSH_PORT || '22' }}
+          ssh-user: ${{ secrets.SSH_USER }}
+          host-key: ${{ secrets.SSH_HOST_KEY }}
+
+      - name: Rsync theme to server
+        run: |
+          set -euo pipefail
+          DEST="deploy:${REMOTE_WP_PATH}/wp-content/themes/${THEME_SLUG}/"
+          rsync -azc --delete --human-readable --stats -e "ssh" \
+            --exclude='.git*' \
+            --exclude='.github/' \
+            --exclude='node_modules/' \
+            --exclude='vendor/' \
+            --exclude='src/' \
+            --exclude='bin/' \
+            --exclude='build/' \
+            --exclude='tests/' \
+            --exclude='docs/' \
+            --exclude='tools/' \
+            --exclude='*.config.js' \
+            --exclude='composer.*' \
+            --exclude='package*.json' \
+            --exclude='phpstan*.neon' \
+            --exclude='phpstan-baseline.neon' \
+            --exclude='.stylelintrc.json' \
+            --exclude='eslint.config.js' \
+            --exclude='.prettierrc*' \
+            --exclude='.editorconfig' \
+            --exclude='.nvmrc' \
+            --exclude='*-AUDIT-*.md' \
+            --exclude='*-SECURITY-*.md' \
+            --exclude='HANDOFF.md' \
+            --exclude='REVIEW.md' \
+            --exclude='README.md' \
+            --exclude='*.map' \
+            --exclude='.DS_Store' \
+            ./ "${DEST}"
+
+      - name: Apply DB state + purge cache (best-effort)
+        run: |
+          ssh deploy "cd ${REMOTE_WP_PATH} && (wp cache flush 2>/dev/null || true) && (wp litespeed-purge all 2>/dev/null || true)" \
+            || echo "post-deploy steps skipped (wp-cli unavailable)"
+
+  smoke:
+    name: Smoke test (deploy marker + homepage + drift)
+    needs: deploy
+    runs-on: ubuntu-latest
+    if: inputs.enabled == 'true'
+    steps:
+      - name: Wait for propagation
+        run: sleep 15
+      - name: Verify deployed SHA + homepage bundle
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+          DRIFT_TOKEN: ${{ secrets.WPS_DEPLOY_STATUS_TOKEN }}
+        run: |
+          set -euo pipefail
+          fetch() {
+            local url="$1" out status
+            for a in 1 2 3 4 5 6; do
+              out=$(curl -sS -L -w $'\n---S:%{http_code}---' "$url") || true
+              status="${out##*---S:}"; status="${status%%---*}"
+              if [[ "$status" == "200" ]]; then printf '%s' "${out%$'\n'---S:*}"; return 0; fi
+              >&2 echo "⚠ ${url}: HTTP ${status} (try ${a}) — retrying"; sleep $((a*3))
+            done
+            >&2 echo "✗ ${url}: failed (last HTTP ${status})"; return 1
+          }
+          MARKER=$(fetch "${STAGE_URL}/wp-content/themes/${THEME_SLUG}/deploy-version.json?cb=${GITHUB_RUN_ID}")
+          echo "$MARKER" | jq -e --arg e "$EXPECTED_SHA" '.sha == $e' >/dev/null \
+            && echo "✓ live theme is the SHA we just pushed" \
+            || { echo "✗ deployed marker SHA ≠ ${EXPECTED_SHA}"; exit 1; }
+          HOME=$(fetch "${STAGE_URL}/?cb=${GITHUB_RUN_ID}")
+          grep -q "wp-content/themes/${THEME_SLUG}/assets/dist" <<<"$HOME" \
+            && echo "✓ homepage renders with the built theme bundle" \
+            || { echo "✗ homepage missing theme bundle"; exit 1; }
+          # Optional: server-side file drift check vs the just-built manifest.
+          if [[ -n "${DRIFT_TOKEN}" ]]; then
+            DRIFT=$(curl -sS "${STAGE_URL}/?wps-deploy-status=1&token=${DRIFT_TOKEN}&cb=${GITHUB_RUN_ID}") || true
+            echo "$DRIFT" | jq -e '.ok == true' >/dev/null \
+              && echo "✓ no file drift vs manifest" \
+              || echo "::warning::deploy-status reports drift or is unavailable: ${DRIFT:0:200}"
+          fi
+          echo "Smoke OK ✓"

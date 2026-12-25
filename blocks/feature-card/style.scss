@@ -1,0 +1,38 @@
+/* ============================================================
+   Block: Feature Card (acf/feature-card) — icon / title / body card with optional CTA
+   Auto-bundled into the front-end CSS via src/main.js glob.
+   ============================================================ */
+/* ── Feature card ───────────────────────────────────────────────────────── */
+
+.wps-feature-card {
+  display: grid;
+  gap: var(--wps-gap-sm);
+  padding: var(--wps-gap-md);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.03);
+}
+.wps-feature-card__icon i {
+  font-size: 2rem;
+}
+.wps-feature-card__image img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.wps-feature-card__eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin: 0;
+}
+.wps-feature-card__title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.wps-feature-card__body {
+  margin: 0;
+}
+.wps-feature-card__cta {
+  margin-block-start: auto;
+}

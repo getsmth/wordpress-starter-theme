@@ -1,0 +1,84 @@
+# INACTIVE EXAMPLE. Rename to action.yml to use it with deploy-reusable.yml.
+name: Deploy SSH setup
+description: >
+  Installs the CI deploy key and a PINNED host key, then writes an ssh_config
+  alias `deploy`. The host key is pinned (passed in, not ssh-keyscan'd at run
+  time) so a MITM between GitHub and the host can't swap the endpoint. Probes
+  the connection with backoff so a transient connect flake doesn't fail the
+  whole deploy.
+
+  Downstream rsync/ssh steps must target the `deploy` alias (shared contract).
+
+inputs:
+  ssh-key:
+    description: Private deploy key (e.g. secrets.SSH_PRIVATE_KEY)
+    required: true
+  ssh-host:
+    description: Host to connect to — the raw server IP if the domain is proxied (e.g. Cloudflare doesn't proxy SSH)
+    required: true
+  ssh-port:
+    description: SSH port
+    required: false
+    default: "22"
+  ssh-user:
+    description: SSH user
+    required: true
+  host-key:
+    description: >
+      The pinned known_hosts line for the host, WITHOUT the leading host/port
+      (e.g. "ssh-ed25519 AAAAC3Nz..."). Get it once with:
+      ssh-keyscan -p <port> <host>. Storing it as a secret/var pins the identity.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Install key + pinned host key + alias
+      shell: bash
+      env:
+        SSH_KEY: ${{ inputs.ssh-key }}
+        SSH_HOST: ${{ inputs.ssh-host }}
+        SSH_PORT: ${{ inputs.ssh-port }}
+        SSH_USER: ${{ inputs.ssh-user }}
+        HOST_KEY: ${{ inputs.host-key }}
+      run: |
+        set -euo pipefail
+        mkdir -p ~/.ssh && chmod 700 ~/.ssh
+        printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+        chmod 600 ~/.ssh/deploy_key
+
+        # Pin the host key. Bracket the host for non-22 ports (known_hosts format).
+        if [ "$SSH_PORT" = "22" ]; then
+          KNOWN_LINE="${SSH_HOST} ${HOST_KEY}"
+        else
+          KNOWN_LINE="[${SSH_HOST}]:${SSH_PORT} ${HOST_KEY}"
+        fi
+        # Dedup guard (safe on self-hosted runners that reuse ~/.ssh).
+        touch ~/.ssh/known_hosts
+        grep -qF "$KNOWN_LINE" ~/.ssh/known_hosts || printf '%s\n' "$KNOWN_LINE" >> ~/.ssh/known_hosts
+
+        cat >> ~/.ssh/config <<CFG
+        Host deploy
+            HostName ${SSH_HOST}
+            Port ${SSH_PORT}
+            User ${SSH_USER}
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            ConnectTimeout 20
+            ServerAliveInterval 15
+            ServerAliveCountMax 4
+        CFG
+        chmod 600 ~/.ssh/config
+
+        # Some hosts throttle fresh connections from datacenter IP bursts.
+        # Probe with backoff so a transient connect flake doesn't fail the deploy.
+        for attempt in 1 2 3 4 5; do
+          if ssh deploy 'echo "SSH OK: $(whoami)"'; then
+            exit 0
+          fi
+          echo "::warning::SSH connect attempt ${attempt} failed — retrying in $((attempt * 15))s"
+          sleep $((attempt * 15))
+        done
+        echo "::error::could not reach the deploy host over SSH after 5 attempts"
+        exit 1

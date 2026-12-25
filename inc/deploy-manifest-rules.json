@@ -1,0 +1,31 @@
+{
+  "exclude_dirs": [
+    ".git",
+    ".github",
+    ".vscode",
+    ".idea",
+    "node_modules",
+    "vendor",
+    "build",
+    "tests",
+    "docs",
+    "assets/scss",
+    "languages/.cache"
+  ],
+  "exclude_files": [
+    "composer.json",
+    "composer.lock",
+    "package.json",
+    "package-lock.json",
+    "phpstan.neon",
+    "phpstan-baseline.neon",
+    ".stylelintrc.json",
+    "lighthouserc.cjs",
+    "playwright.config.js",
+    "README.md",
+    "CHANGELOG.md",
+    "deploy-version.json",
+    "deploy-manifest.json"
+  ],
+  "allowed_exts": ["php", "css", "js", "mjs", "json", "svg", "png", "jpg", "jpeg", "webp", "gif", "woff", "woff2", "ttf", "otf", "mo", "po", "pot"]
+}

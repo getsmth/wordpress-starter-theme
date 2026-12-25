@@ -1,0 +1,55 @@
+/* ============================================================
+   Block: Partners Marquee
+   ============================================================ */
+.marquee__header {
+  text-align: center;
+  margin-bottom: 48px;
+}
+.marquee__title {
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+}
+.marquee__viewport {
+  width: 100%;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee__track {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 64px;
+  width: max-content;
+  animation: marquee var(--marquee-normal, 40s) linear infinite;
+}
+.marquee[data-speed='slow'] .marquee__track {
+  animation-duration: var(--marquee-slow);
+}
+.marquee[data-speed='fast'] .marquee__track {
+  animation-duration: var(--marquee-fast);
+}
+.marquee__cell img {
+  height: 40px;
+  width: auto;
+  opacity: 0.85;
+  transition: opacity 0.2s;
+}
+.marquee.is-monochrome .marquee__cell img {
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+.marquee:hover .marquee__cell img {
+  opacity: 1;
+}
+.marquee:hover.is-monochrome .marquee__cell img {
+  filter: grayscale(0);
+  opacity: 1;
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}

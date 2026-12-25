@@ -1,0 +1,160 @@
+name: PR Checks
+
+on:
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+# Read-only token: these checks need no secrets and never write to the repo.
+permissions:
+  contents: read
+
+# Cancel superseded runs on the same ref so a rapid push series doesn't queue up.
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Static checks (lint · ACF-first · manifest · PHPStan)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install Node deps
+        run: npm ci || npm install
+
+      # Lint failures fail the job — nothing is swallowed with `|| true`.
+      - name: Stylelint
+        run: npm run lint:css
+
+      - name: ESLint
+        run: npm run lint:js
+
+      - name: ACF-first guardrail
+        run: npm run lint:acf-first
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          tools: composer:v2
+          coverage: none
+
+      # Validate the deploy-manifest generator: it must parse, run, and emit the
+      # expected JSON shape — so a deploy never ships a broken drift manifest.
+      - name: Validate deploy manifest generator
+        run: |
+          php -l inc/deploy-manifest.php
+          php -l inc/deploy-info.php
+          php inc/deploy-manifest.php --root "$(pwd)" --sha test-sha > /tmp/manifest.json
+          jq -e '.schema == 1 and .sha == "test-sha" and .file_count > 0 and (.files | type == "object")' /tmp/manifest.json
+
+      - name: Install Composer deps (dev)
+        run: composer install --no-progress --no-interaction --prefer-dist
+
+      - name: PHPStan
+        run: composer phpstan
+
+  php-lint:
+    name: PHP syntax (matrix)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        # Declared floor is PHP 8.1 (composer.json: "php": ">=8.1"); parse every
+        # file on each version so a construct below the floor can't slip through.
+        php: ["8.1", "8.2", "8.3", "8.4"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Lint all PHP (php -l)
+        run: |
+          find . -type d \( -name vendor -o -name node_modules \) -prune -o \
+                 -type f -name '*.php' -print0 \
+            | xargs -0 -n1 -P4 php -l
+
+  build:
+    name: Build assets (Vite)
+    runs-on: ubuntu-latest
+    needs: static
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci || npm install
+      # A failed build must fail CI (the Vite build exits non-zero on error).
+      - run: npm run build
+
+  e2e:
+    name: E2E smoke (wp-env + Playwright)
+    runs-on: ubuntu-latest
+    needs: static
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install Node deps
+        run: npm ci || npm install
+
+      # The theme enqueues hashed assets from the Vite manifest; build first so the
+      # rendered page loads its real JS/CSS (the smoke asserts no console errors).
+      - name: Build assets
+        run: npm run build
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      # Boot a throwaway WordPress (Docker) with this theme mounted. No ACF needed:
+      # the theme is ACF-resilient (wps_field guards function_exists('get_field')),
+      # so the homepage renders and the smoke exercises the real render path on a
+      # genuine WordPress — 200, a <title>, and no JS console errors.
+      - name: Start WordPress (wp-env)
+        run: npm run env:start
+
+      - name: Activate the theme
+        # wp-env mounts the theme under the checkout directory's name.
+        run: npx wp-env run cli wp theme activate "$(basename "$PWD")"
+
+      - name: Wait for WordPress to answer
+        run: |
+          for i in $(seq 1 20); do
+            curl -fsS -o /dev/null "http://localhost:8888/" && exit 0
+            echo "waiting for WordPress… ($i/20)"; sleep 3
+          done
+          echo "WordPress did not come up in time"; exit 1
+
+      - name: Playwright smoke
+        env:
+          TEST_URL: http://localhost:8888
+        run: npm test
+
+      - name: Stop wp-env
+        if: always()
+        run: npm run env:stop
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: tests/report/
+          retention-days: 7

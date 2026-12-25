@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "acf/testimonials",
+  "title": "Testimonials",
+  "description": "Customer quotes with author, role, source, optional rating and avatar.",
+  "category": "wp-starter",
+  "icon": "format-quote",
+  "keywords": ["testimonials", "reviews", "quotes", "social proof"],
+  "supports": {
+    "anchor": true,
+    "align": false,
+    "html": false,
+    "jsx": true
+  },
+  "acf": {
+    "mode": "auto",
+    "renderTemplate": "template.php"
+  },
+  "textdomain": "wp-starter"
+}

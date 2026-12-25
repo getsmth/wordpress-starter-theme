@@ -1,0 +1,36 @@
+# PHPStan level 8 with an empty baseline — the CI merge gate (pr-checks.yml).
+# ACF Pro symbols resolve via php-stubs/acf-pro-stubs (bootstrap below); keep this green.
+
+includes:
+  - vendor/szepeviktor/phpstan-wordpress/extension.neon
+  - phpstan-baseline.neon
+
+parameters:
+  level: 8
+  paths:
+    - .
+  excludePaths:
+    - node_modules (?)
+    - vendor
+    - build (?)
+    - tests
+    - docs
+    - assets
+    - bin
+    - src
+    - tools
+
+  bootstrapFiles:
+    - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php
+    - vendor/php-stubs/acf-pro-stubs/acf-pro-stubs.php
+
+  ignoreErrors:
+    # ACF Pro symbols now resolve via php-stubs/acf-pro-stubs; its dynamic
+    # field getters are typed loosely (mixed) and flagged unsafe at level 8.
+    - '#^Function (get_field|the_field|get_sub_field|the_sub_field|get_field_object|have_rows|the_row|get_row_layout|get_field_objects) (is unsafe to use|invoked with).*#'
+    # ACF field getters return mixed — accessing offsets on the result is unavoidable.
+    - '#Cannot access offset .* on mixed#'
+    # Templates often receive these as magic globals from ACF/WP context.
+    - '#Variable \$(is_preview|block|context|content|attributes) might not be defined#'
+
+  reportUnmatchedIgnoredErrors: false

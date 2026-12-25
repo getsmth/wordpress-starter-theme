@@ -1,0 +1,59 @@
+/* ============================================================
+   Block: Accordion
+   ============================================================ */
+.accordion__header {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 48px;
+}
+.accordion__list {
+  list-style: none;
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.accordion__details {
+  background: var(--white);
+  border: 1px solid var(--g200);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition:
+    border-color 0.2s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+.accordion__details[open] {
+  border-color: var(--color-brand);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+}
+.accordion__summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  font-weight: 600;
+  color: var(--g900);
+}
+.accordion__summary::-webkit-details-marker {
+  display: none;
+}
+.accordion__icon {
+  font-size: 24px;
+  color: var(--color-brand);
+  font-weight: 300;
+  transition: transform 0.25s var(--ease);
+}
+.accordion__details[open] .accordion__icon {
+  transform: rotate(45deg);
+}
+.accordion__body {
+  padding: 0 24px 20px;
+  color: var(--g700);
+}
+.accordion__body p + p {
+  margin-top: 12px;
+}

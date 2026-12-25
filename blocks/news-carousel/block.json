@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "acf/news-carousel",
+  "title": "News Carousel",
+  "description": "Auto-pulled cards from latest posts (or a custom post type) with a trailing 'More' card.",
+  "category": "wp-starter",
+  "icon": "format-aside",
+  "keywords": ["news", "blog", "carousel", "latest"],
+  "supports": {
+    "anchor": true,
+    "align": false,
+    "html": false,
+    "jsx": true
+  },
+  "acf": {
+    "mode": "auto",
+    "renderTemplate": "template.php"
+  },
+  "textdomain": "wp-starter"
+}

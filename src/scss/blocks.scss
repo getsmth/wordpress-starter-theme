@@ -1,0 +1,39 @@
+/* ============================================================
+   Shared block base — editor-preview outline + design tokens.
+
+   Per-block styles now live in blocks/<slug>/style.scss (auto-bundled
+   via the src/main.js glob). This file keeps only what is shared across
+   every block: the editor-iframe preview outline and the :root design
+   tokens those block styles reference. Override tokens per project.
+   ============================================================ */
+
+.editor-styles-wrapper .block-hero,
+.editor-styles-wrapper .block-services,
+.editor-styles-wrapper .block-stats,
+.editor-styles-wrapper .block-accordion,
+.editor-styles-wrapper .block-marquee,
+.editor-styles-wrapper .block-news,
+.editor-styles-wrapper .block-section,
+.editor-styles-wrapper .block-feature-card,
+.editor-styles-wrapper .block-stat-tile,
+.editor-styles-wrapper .block-logo-tile,
+.editor-styles-wrapper .block-cta-band {
+  outline: 1px dashed rgba(0, 0, 0, 0.08);
+  outline-offset: 4px;
+}
+
+/* ── Tokens ─────────────────────────────────────────────────────────────── */
+
+:root {
+  --wps-container-narrow: 760px;
+  --wps-container: 1200px;
+  --wps-container-wide: 1440px;
+
+  --wps-pad-tight: clamp(2rem, 4vw, 3rem);
+  --wps-pad-normal: clamp(3rem, 6vw, 5rem);
+  --wps-pad-loose: clamp(4rem, 8vw, 7rem);
+
+  --wps-gap-sm: 1rem;
+  --wps-gap-md: 1.5rem;
+  --wps-gap-lg: 2.5rem;
+}

@@ -1,0 +1,90 @@
+name: Smoke Test (prod)
+
+# INACTIVE EXAMPLE. Daily Playwright smoke against prod. Catches drift, broken permalinks,
+# REST changes. Opens a GH issue on failure.
+#
+# Required edits:
+#   - TEST_URL  → your production URL
+#   - Spec dir / file → adjust if you keep specs elsewhere
+
+on:
+  schedule:
+    - cron: '0 6 * * *'   # 06:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: smoke-test
+  cancel-in-progress: true
+
+env:
+  TEST_URL: https://REPLACE-ME.example.com
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+
+      - name: Run smoke
+        id: smoke
+        env:
+          TEST_URL: ${{ env.TEST_URL }}
+        run: |
+          set +e
+          npx playwright test --reporter=list > /tmp/smoke.log 2>&1
+          EXIT=$?
+          cat /tmp/smoke.log
+          echo "exit=$EXIT" >> "$GITHUB_OUTPUT"
+          grep -E "✘|✗|failed" /tmp/smoke.log > /tmp/smoke-failures.log || true
+          tail -40 /tmp/smoke.log > /tmp/smoke-tail.log
+          exit 0
+
+      - name: Open issue on failure
+        if: steps.smoke.outputs.exit != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          DATE=$(date -u +%Y-%m-%d)
+          TITLE="Smoke test failed on prod ($DATE)"
+          EXISTING=$(gh issue list --state open --search "Smoke test failed in:title" --json number,title -q ".[] | select(.title | startswith(\"Smoke test failed\")) | .number" | head -1)
+          BODY=$(cat <<EOF
+          Daily smoke run failed.
+
+          **Run:** [#${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+
+          ### Failures
+          \`\`\`
+          $(cat /tmp/smoke-failures.log 2>/dev/null || echo "(none captured)")
+          \`\`\`
+
+          ### Tail
+          \`\`\`
+          $(cat /tmp/smoke-tail.log 2>/dev/null || echo "(empty)")
+          \`\`\`
+          EOF
+          )
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --label "bug,prio:p1" --body "$BODY"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-report-${{ github.run_id }}
+          path: tests/report/
+          retention-days: 7
+
+      - if: steps.smoke.outputs.exit != '0'
+        run: exit 1

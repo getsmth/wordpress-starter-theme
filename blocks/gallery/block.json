@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "acf/gallery",
+  "title": "Gallery",
+  "description": "A responsive masonry image gallery with an optional Swiper lightbox.",
+  "category": "wp-starter",
+  "icon": "format-gallery",
+  "keywords": ["gallery", "images", "masonry", "lightbox"],
+  "supports": {
+    "anchor": true,
+    "align": false,
+    "html": false,
+    "jsx": true
+  },
+  "acf": {
+    "mode": "auto",
+    "renderTemplate": "template.php"
+  },
+  "textdomain": "wp-starter"
+}

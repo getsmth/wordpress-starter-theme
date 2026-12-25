@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "acf/cta-band",
+  "title": "CTA band",
+  "description": "Heading + body + one or two CTAs. Drop at the end of a section to close the loop.",
+  "category": "wp-starter",
+  "icon": "megaphone",
+  "parent": ["acf/section"],
+  "keywords": ["cta", "call to action", "banner"],
+  "supports": {
+    "anchor": true,
+    "align": false,
+    "html": false,
+    "jsx": true
+  },
+  "acf": {
+    "mode": "auto",
+    "renderTemplate": "template.php"
+  },
+  "textdomain": "wp-starter"
+}

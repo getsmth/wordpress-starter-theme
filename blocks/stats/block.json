@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "acf/stats",
+  "title": "Stats",
+  "description": "Animated counter row — years, projects, partners, customers, etc.",
+  "category": "wp-starter",
+  "icon": "chart-bar",
+  "keywords": ["stats", "counters", "numbers", "metrics"],
+  "supports": {
+    "anchor": true,
+    "align": false,
+    "html": false,
+    "jsx": true
+  },
+  "acf": {
+    "mode": "auto",
+    "renderTemplate": "template.php"
+  },
+  "textdomain": "wp-starter"
+}

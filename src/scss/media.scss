@@ -1,0 +1,270 @@
+/* ============================================================
+   Media demo (template-media.php) — figures, gallery, slider,
+   embed, media-object. Scoped under .wps-media so it's inert
+   elsewhere. Slider behaviour: src/main.js (wpsMediaSlider).
+   ============================================================ */
+.wps-media {
+  padding-bottom: var(--section-y);
+  --swiper-theme-color: var(--color-brand); // Swiper pagination/nav accent
+
+  /* ----- Placeholder SVG (stands in for real images) ----- */
+  .media-ph {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ----- Hero ----- */
+  .media-hero {
+    padding: 72px 0 8px;
+    border-bottom: 1px solid var(--g200);
+    margin-bottom: 48px;
+  }
+  .media-hero h1 {
+    margin: 8px 0 16px;
+  }
+  .media-lead {
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    color: var(--g700);
+    line-height: 1.6;
+    max-width: 60ch;
+  }
+  .media-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin-top: 28px;
+  }
+  .media-toc a {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--g700);
+    padding: 6px 14px;
+    border: 1px solid var(--g200);
+    border-radius: 999px;
+    transition:
+      color 0.2s,
+      border-color 0.2s,
+      background 0.2s;
+  }
+  .media-toc a:hover {
+    color: var(--color-brand);
+    border-color: var(--color-brand);
+    background: var(--g050);
+  }
+
+  /* ----- Section scaffold ----- */
+  .media-section {
+    padding: 0 0 64px;
+    margin: 0 0 64px;
+    border-bottom: 1px solid var(--g100);
+    scroll-margin-top: 88px;
+  }
+  .media-section:last-child {
+    border-bottom: 0;
+  }
+  .media-section__title {
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    margin-bottom: 8px;
+  }
+  .media-note {
+    color: var(--g500);
+    font-size: 14px;
+    margin-bottom: 28px;
+    max-width: 70ch;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    background: var(--g100);
+    color: var(--g800);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+  }
+
+  /* ----- Responsive figure ----- */
+  .media-figure {
+    margin: 0;
+  }
+  .media-figure .media-ph {
+    aspect-ratio: 21 / 9;
+    border-radius: var(--radius);
+  }
+  .media-figure figcaption {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--g500);
+  }
+
+  /* ----- Gallery (masonry) ----- */
+  .media-gallery {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 180px;
+    grid-auto-flow: dense;
+    gap: var(--gap);
+  }
+  .media-gallery__item {
+    overflow: hidden;
+    border-radius: var(--radius);
+  }
+  .media-gallery__item figure,
+  .media-gallery__item a {
+    display: block;
+    height: 100%;
+    margin: 0;
+  }
+  .media-gallery__item .media-ph {
+    height: 100%;
+    transition: transform 0.4s var(--ease);
+  }
+  .media-gallery__item:hover .media-ph {
+    transform: scale(1.04);
+  }
+  /* The 5th tile is a 2×2 feature (the acf/gallery accent). */
+  .media-gallery__item:nth-child(8n + 5) {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  /* ----- Slider / carousel (Swiper — bundled, code-split) ----- */
+  .media-slider .swiper {
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .media-slider .swiper-slide .media-ph {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius);
+  }
+  .media-slider__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .media-slider__controls .swiper-pagination {
+    position: static;
+    width: auto;
+    display: inline-flex;
+    gap: 8px;
+  }
+  .media-slider__btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--g200);
+    background: var(--white);
+    color: var(--g900);
+    font-size: 22px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      color 0.2s,
+      border-color 0.2s,
+      background 0.2s,
+      transform 0.2s var(--ease);
+  }
+  .media-slider__btn:hover {
+    color: var(--color-brand);
+    border-color: var(--color-brand);
+    background: var(--g050);
+  }
+  .media-slider__btn:active {
+    transform: scale(0.92);
+  }
+  .media-slider__btn.swiper-button-disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .media-slider__btn:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  /* ----- Embed (16:9) ----- */
+  .media-embed {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--g900);
+  }
+  .media-embed iframe,
+  .media-embed video,
+  .media-embed object,
+  .media-embed embed {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+  .media-embed__placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--g400);
+    font-size: 14px;
+    letter-spacing: 0.04em;
+  }
+  .media-embed__play {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #fff;
+    padding-left: 4px;
+  }
+
+  /* ----- Media object ----- */
+  .media-object {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+  .media-object + .media-object {
+    margin-top: 40px;
+  }
+  .media-object__media .media-ph {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius);
+  }
+  .media-object__body h3 {
+    margin: 8px 0 12px;
+  }
+  .media-object__body p {
+    color: var(--g700);
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+  .media-object--reverse .media-object__media {
+    order: 2;
+  }
+
+  @media (max-width: 768px) {
+    .media-gallery {
+      grid-template-columns: repeat(2, 1fr);
+      grid-auto-rows: 140px;
+    }
+    .media-object,
+    .media-object--reverse {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .media-object--reverse .media-object__media {
+      order: 0;
+    }
+  }
+}

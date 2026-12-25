@@ -1,0 +1,725 @@
+# Copyright (C) 2026 Mykyta Tkach
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-25T11:03:11+00:00\n"
+"Project-Id-Version: WP Starter 0.5.2\n"
+"Report-Msgid-Bugs-To: https://github.com/getsmth/wordpress-starter-theme/issues\n"
+"X-Domain: wp-starter\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Theme Name of the theme
+#: style.css:2
+msgid "WP Starter"
+msgstr ""
+
+#. Theme URI of the theme
+#: style.css:3
+msgid "https://github.com/getsmth/wordpress-starter-theme"
+msgstr ""
+
+#. Description of the theme
+#: style.css:4
+msgid "WordPress starter theme with ACF Pro blocks and a Vite build."
+msgstr ""
+
+#. Author of the theme
+#: style.css:6
+msgid "Mykyta Tkach"
+msgstr ""
+
+#: 404.php:12
+msgid "The page you were looking for is not here."
+msgstr ""
+
+#: 404.php:16
+msgid "Back to home"
+msgstr ""
+
+#: archive.php:26
+msgid "No posts in this archive."
+msgstr ""
+
+#: blocks/before-after-slider/template.php:58
+msgid "Drag to compare before and after"
+msgstr ""
+
+#: blocks/before-after-slider/template.php:61
+msgid "Before"
+msgstr ""
+
+#: blocks/before-after-slider/template.php:62
+msgid "After"
+msgstr ""
+
+#: blocks/gallery/template.php:18
+msgid "Add images to the gallery."
+msgstr ""
+
+#. translators: %d is the image's position in the gallery.
+#: blocks/gallery/template.php:59
+#: template-media.php:75
+#, php-format
+msgid "Open image %d"
+msgstr ""
+
+#. translators: %s is the filter hook name
+#: blocks/instagram-feed/template.php:79
+#, php-format
+msgid "Instagram feed not wired yet. Hook the %s filter or install a feed plugin to populate."
+msgstr ""
+
+#: blocks/slider/template.php:20
+msgid "Add slides to the slider."
+msgstr ""
+
+#: blocks/slider/template.php:64
+#: template-media.php:100
+msgid "Previous slide"
+msgstr ""
+
+#: blocks/slider/template.php:66
+#: template-media.php:102
+msgid "Next slide"
+msgstr ""
+
+#. translators: %d is the number of stars in the rating (1-5).
+#: blocks/testimonials/template.php:40
+#, php-format
+msgid "%d out of 5 stars"
+msgid_plural "%d out of 5 stars"
+msgstr[0] ""
+msgstr[1] ""
+
+#: footer.php:7
+msgid "Footer"
+msgstr ""
+
+#: functions.php:20
+msgid "Advanced Custom Fields Pro is required and is not active. "
+msgstr ""
+
+#: functions.php:21
+msgid "Manage plugins"
+msgstr ""
+
+#: header.php:12
+msgid "Skip to content"
+msgstr ""
+
+#: header.php:19
+msgid "Primary"
+msgstr ""
+
+#: inc/cpts.php:28
+msgid "Add New"
+msgstr ""
+
+#. translators: %s: singular post type name
+#: inc/cpts.php:30
+#, php-format
+msgid "Add New %s"
+msgstr ""
+
+#. translators: %s: singular post type name
+#: inc/cpts.php:32
+#, php-format
+msgid "Edit %s"
+msgstr ""
+
+#. translators: %s: singular post type name
+#: inc/cpts.php:34
+#, php-format
+msgid "New %s"
+msgstr ""
+
+#. translators: %s: singular post type name
+#: inc/cpts.php:36
+#, php-format
+msgid "View %s"
+msgstr ""
+
+#. translators: %s: plural post type name
+#: inc/cpts.php:38
+#, php-format
+msgid "Search %s"
+msgstr ""
+
+#. translators: %s: plural post type name (lowercased)
+#: inc/cpts.php:40
+#, php-format
+msgid "No %s found"
+msgstr ""
+
+#: inc/form-handler.php:68
+msgid "Invalid request. Please refresh and try again."
+msgstr ""
+
+#. translators: %s is the field's human-readable label (e.g. "Email").
+#: inc/form-handler.php:83
+#, php-format
+msgid "Field \"%s\" is required."
+msgstr ""
+
+#: inc/form-handler.php:91
+msgid "Invalid email format."
+msgstr ""
+
+#: inc/form-handler.php:154
+msgid "Thanks!"
+msgstr ""
+
+#: inc/form-handler.php:158
+msgid "Too many requests. Try again later."
+msgstr ""
+
+#: inc/form-handler.php:164
+msgid "reCAPTCHA verification failed. Refresh and try again."
+msgstr ""
+
+#: inc/form-handler.php:175
+msgid "Name"
+msgstr ""
+
+#: inc/form-handler.php:176
+msgid "Email"
+msgstr ""
+
+#: inc/form-handler.php:177
+msgid "Message"
+msgstr ""
+
+#: inc/form-handler.php:183
+msgid "Invalid name format."
+msgstr ""
+
+#: inc/form-handler.php:201
+msgid "Message sent. We'll be in touch."
+msgstr ""
+
+#: inc/form-handler.php:203
+msgid "Could not send right now. Please email us directly."
+msgstr ""
+
+#: inc/roles.php:192
+msgid "Two-factor authentication is required for administrators."
+msgstr ""
+
+#: inc/roles.php:194
+msgid "Enable it under \"Two-Factor Options\" below — other admin pages are locked until you do."
+msgstr ""
+
+#: inc/security.php:51
+msgid "Authentication required."
+msgstr ""
+
+#: inc/security.php:93
+msgid "Too many login attempts. Try again later."
+msgstr ""
+
+#: inc/security.php:94
+msgid "Temporarily locked"
+msgstr ""
+
+#: inc/theme-setup.php:28
+msgid "Primary Navigation"
+msgstr ""
+
+#: inc/theme-setup.php:29
+msgid "Footer Navigation"
+msgstr ""
+
+#: index.php:38
+msgid "Nothing to show here yet."
+msgstr ""
+
+#. translators: %s is the search query string
+#: search.php:16
+#, php-format
+msgid "Search results for: %s"
+msgstr ""
+
+#: search.php:32
+msgid "No results. Try a different query."
+msgstr ""
+
+#: searchform.php:8
+#: searchform.php:10
+msgid "Search"
+msgstr ""
+
+#: searchform.php:9
+msgid "Search…"
+msgstr ""
+
+#: single.php:38
+msgid "Post navigation"
+msgstr ""
+
+#. Template Name of the theme
+#: template-media.php:3
+msgid "Media"
+msgstr ""
+
+#. Template Name of the theme
+#: template-styleguide.php:3
+msgid "Style Guide"
+msgstr ""
+
+#: blocks/accordion/block.json
+msgctxt "block title"
+msgid "Accordion"
+msgstr ""
+
+#: blocks/accordion/block.json
+msgctxt "block description"
+msgid "Click-to-expand list — advantages, FAQ, feature breakdown."
+msgstr ""
+
+#: blocks/accordion/block.json
+msgctxt "block keyword"
+msgid "accordion"
+msgstr ""
+
+#: blocks/accordion/block.json
+msgctxt "block keyword"
+msgid "faq"
+msgstr ""
+
+#: blocks/accordion/block.json
+msgctxt "block keyword"
+msgid "expand"
+msgstr ""
+
+#: blocks/accordion/block.json
+msgctxt "block keyword"
+msgid "advantages"
+msgstr ""
+
+#: blocks/before-after-slider/block.json
+msgctxt "block title"
+msgid "Before / After Slider"
+msgstr ""
+
+#: blocks/before-after-slider/block.json
+msgctxt "block description"
+msgid "Draggable comparison slider for portfolio gallery (PPF, wraps, renovations, anything visual)."
+msgstr ""
+
+#: blocks/before-after-slider/block.json
+msgctxt "block keyword"
+msgid "before"
+msgstr ""
+
+#: blocks/before-after-slider/block.json
+msgctxt "block keyword"
+msgid "after"
+msgstr ""
+
+#: blocks/before-after-slider/block.json
+msgctxt "block keyword"
+msgid "comparison"
+msgstr ""
+
+#: blocks/before-after-slider/block.json
+msgctxt "block keyword"
+msgid "portfolio"
+msgstr ""
+
+#: blocks/before-after-slider/block.json
+#: blocks/gallery/block.json
+#: blocks/instagram-feed/block.json
+msgctxt "block keyword"
+msgid "gallery"
+msgstr ""
+
+#: blocks/before-after-slider/block.json
+#: blocks/slider/block.json
+msgctxt "block keyword"
+msgid "slider"
+msgstr ""
+
+#: blocks/cta-band/block.json
+msgctxt "block title"
+msgid "CTA band"
+msgstr ""
+
+#: blocks/cta-band/block.json
+msgctxt "block description"
+msgid "Heading + body + one or two CTAs. Drop at the end of a section to close the loop."
+msgstr ""
+
+#: blocks/cta-band/block.json
+msgctxt "block keyword"
+msgid "cta"
+msgstr ""
+
+#: blocks/cta-band/block.json
+msgctxt "block keyword"
+msgid "call to action"
+msgstr ""
+
+#: blocks/cta-band/block.json
+#: blocks/hero/block.json
+msgctxt "block keyword"
+msgid "banner"
+msgstr ""
+
+#: blocks/feature-card/block.json
+msgctxt "block title"
+msgid "Feature card"
+msgstr ""
+
+#: blocks/feature-card/block.json
+msgctxt "block description"
+msgid "Icon (or image) + heading + body + optional CTA. Drop multiple inside a Section."
+msgstr ""
+
+#: blocks/feature-card/block.json
+msgctxt "block keyword"
+msgid "card"
+msgstr ""
+
+#: blocks/feature-card/block.json
+msgctxt "block keyword"
+msgid "feature"
+msgstr ""
+
+#: blocks/feature-card/block.json
+msgctxt "block keyword"
+msgid "service"
+msgstr ""
+
+#: blocks/feature-card/block.json
+msgctxt "block keyword"
+msgid "tile"
+msgstr ""
+
+#: blocks/gallery/block.json
+msgctxt "block title"
+msgid "Gallery"
+msgstr ""
+
+#: blocks/gallery/block.json
+msgctxt "block description"
+msgid "A responsive masonry image gallery with an optional Swiper lightbox."
+msgstr ""
+
+#: blocks/gallery/block.json
+#: blocks/slider/block.json
+msgctxt "block keyword"
+msgid "images"
+msgstr ""
+
+#: blocks/gallery/block.json
+msgctxt "block keyword"
+msgid "masonry"
+msgstr ""
+
+#: blocks/gallery/block.json
+msgctxt "block keyword"
+msgid "lightbox"
+msgstr ""
+
+#: blocks/hero/block.json
+msgctxt "block title"
+msgid "Hero"
+msgstr ""
+
+#: blocks/hero/block.json
+msgctxt "block description"
+msgid "Above-the-fold hero with title, subtitle, primary CTA, and optional visual."
+msgstr ""
+
+#: blocks/hero/block.json
+msgctxt "block keyword"
+msgid "hero"
+msgstr ""
+
+#: blocks/hero/block.json
+msgctxt "block keyword"
+msgid "intro"
+msgstr ""
+
+#: blocks/instagram-feed/block.json
+msgctxt "block title"
+msgid "Instagram Feed"
+msgstr ""
+
+#: blocks/instagram-feed/block.json
+msgctxt "block description"
+msgid "Grid of recent Instagram posts. Pulls via the `wps_instagram_feed_items` filter — each project wires its own data source."
+msgstr ""
+
+#: blocks/instagram-feed/block.json
+msgctxt "block keyword"
+msgid "instagram"
+msgstr ""
+
+#: blocks/instagram-feed/block.json
+msgctxt "block keyword"
+msgid "social"
+msgstr ""
+
+#: blocks/instagram-feed/block.json
+msgctxt "block keyword"
+msgid "feed"
+msgstr ""
+
+#: blocks/logo-tile/block.json
+msgctxt "block title"
+msgid "Logo tile"
+msgstr ""
+
+#: blocks/logo-tile/block.json
+msgctxt "block description"
+msgid "Partner/client logo with optional outbound link. Designed for marquee / grid sections."
+msgstr ""
+
+#: blocks/logo-tile/block.json
+msgctxt "block keyword"
+msgid "logo"
+msgstr ""
+
+#: blocks/logo-tile/block.json
+msgctxt "block keyword"
+msgid "partner"
+msgstr ""
+
+#: blocks/logo-tile/block.json
+msgctxt "block keyword"
+msgid "client"
+msgstr ""
+
+#: blocks/logo-tile/block.json
+msgctxt "block keyword"
+msgid "brand"
+msgstr ""
+
+#: blocks/news-carousel/block.json
+msgctxt "block title"
+msgid "News Carousel"
+msgstr ""
+
+#: blocks/news-carousel/block.json
+msgctxt "block description"
+msgid "Auto-pulled cards from latest posts (or a custom post type) with a trailing 'More' card."
+msgstr ""
+
+#: blocks/news-carousel/block.json
+msgctxt "block keyword"
+msgid "news"
+msgstr ""
+
+#: blocks/news-carousel/block.json
+msgctxt "block keyword"
+msgid "blog"
+msgstr ""
+
+#: blocks/news-carousel/block.json
+#: blocks/partners-marquee/block.json
+#: blocks/slider/block.json
+msgctxt "block keyword"
+msgid "carousel"
+msgstr ""
+
+#: blocks/news-carousel/block.json
+msgctxt "block keyword"
+msgid "latest"
+msgstr ""
+
+#: blocks/partners-marquee/block.json
+msgctxt "block title"
+msgid "Partners Marquee"
+msgstr ""
+
+#: blocks/partners-marquee/block.json
+msgctxt "block description"
+msgid "Continuous-scroll logo strip — partners, clients, certifications."
+msgstr ""
+
+#: blocks/partners-marquee/block.json
+msgctxt "block keyword"
+msgid "partners"
+msgstr ""
+
+#: blocks/partners-marquee/block.json
+msgctxt "block keyword"
+msgid "clients"
+msgstr ""
+
+#: blocks/partners-marquee/block.json
+msgctxt "block keyword"
+msgid "logos"
+msgstr ""
+
+#: blocks/partners-marquee/block.json
+msgctxt "block keyword"
+msgid "marquee"
+msgstr ""
+
+#: blocks/section/block.json
+msgctxt "block title"
+msgid "Section"
+msgstr ""
+
+#: blocks/section/block.json
+msgctxt "block description"
+msgid "Generic section container with background, overlay, padding, max-width and an InnerBlocks slot. The primary building block for porting prototype HTML into the editor."
+msgstr ""
+
+#: blocks/section/block.json
+msgctxt "block keyword"
+msgid "section"
+msgstr ""
+
+#: blocks/section/block.json
+msgctxt "block keyword"
+msgid "container"
+msgstr ""
+
+#: blocks/section/block.json
+msgctxt "block keyword"
+msgid "layout"
+msgstr ""
+
+#: blocks/section/block.json
+msgctxt "block keyword"
+msgid "wrapper"
+msgstr ""
+
+#: blocks/services/block.json
+msgctxt "block title"
+msgid "Services"
+msgstr ""
+
+#: blocks/services/block.json
+msgctxt "block description"
+msgid "Grid of service offerings — icon, title, description, optional link."
+msgstr ""
+
+#: blocks/services/block.json
+msgctxt "block keyword"
+msgid "services"
+msgstr ""
+
+#: blocks/services/block.json
+msgctxt "block keyword"
+msgid "offerings"
+msgstr ""
+
+#: blocks/services/block.json
+msgctxt "block keyword"
+msgid "features"
+msgstr ""
+
+#: blocks/services/block.json
+msgctxt "block keyword"
+msgid "grid"
+msgstr ""
+
+#: blocks/slider/block.json
+msgctxt "block title"
+msgid "Slider"
+msgstr ""
+
+#: blocks/slider/block.json
+msgctxt "block description"
+msgid "A Swiper image carousel — optional creative effect, loop and autoplay."
+msgstr ""
+
+#: blocks/slider/block.json
+msgctxt "block keyword"
+msgid "swiper"
+msgstr ""
+
+#: blocks/stat-tile/block.json
+msgctxt "block title"
+msgid "Stat tile"
+msgstr ""
+
+#: blocks/stat-tile/block.json
+msgctxt "block description"
+msgid "Big number + label + optional sublabel. Designed for grid layouts inside a Section."
+msgstr ""
+
+#: blocks/stat-tile/block.json
+msgctxt "block keyword"
+msgid "stat"
+msgstr ""
+
+#: blocks/stat-tile/block.json
+msgctxt "block keyword"
+msgid "number"
+msgstr ""
+
+#: blocks/stat-tile/block.json
+msgctxt "block keyword"
+msgid "metric"
+msgstr ""
+
+#: blocks/stats/block.json
+msgctxt "block title"
+msgid "Stats"
+msgstr ""
+
+#: blocks/stats/block.json
+msgctxt "block description"
+msgid "Animated counter row — years, projects, partners, customers, etc."
+msgstr ""
+
+#: blocks/stats/block.json
+msgctxt "block keyword"
+msgid "stats"
+msgstr ""
+
+#: blocks/stats/block.json
+msgctxt "block keyword"
+msgid "counters"
+msgstr ""
+
+#: blocks/stats/block.json
+msgctxt "block keyword"
+msgid "numbers"
+msgstr ""
+
+#: blocks/stats/block.json
+msgctxt "block keyword"
+msgid "metrics"
+msgstr ""
+
+#: blocks/testimonials/block.json
+msgctxt "block title"
+msgid "Testimonials"
+msgstr ""
+
+#: blocks/testimonials/block.json
+msgctxt "block description"
+msgid "Customer quotes with author, role, source, optional rating and avatar."
+msgstr ""
+
+#: blocks/testimonials/block.json
+msgctxt "block keyword"
+msgid "testimonials"
+msgstr ""
+
+#: blocks/testimonials/block.json
+msgctxt "block keyword"
+msgid "reviews"
+msgstr ""
+
+#: blocks/testimonials/block.json
+msgctxt "block keyword"
+msgid "quotes"
+msgstr ""
+
+#: blocks/testimonials/block.json
+msgctxt "block keyword"
+msgid "social proof"
+msgstr ""

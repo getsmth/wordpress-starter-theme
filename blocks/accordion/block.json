@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "acf/accordion",
+  "title": "Accordion",
+  "description": "Click-to-expand list — advantages, FAQ, feature breakdown.",
+  "category": "wp-starter",
+  "icon": "list-view",
+  "keywords": ["accordion", "faq", "expand", "advantages"],
+  "supports": {
+    "anchor": true,
+    "align": false,
+    "html": false,
+    "jsx": true
+  },
+  "acf": {
+    "mode": "auto",
+    "renderTemplate": "template.php"
+  },
+  "textdomain": "wp-starter"
+}
