@@ -1,5 +1,8 @@
 {
   "themes": ["."],
+  "mappings": {
+    "wp-content/mu-plugins": "./tests/mu-plugins"
+  },
   "phpVersion": "8.2",
   "config": {
     "WP_DEBUG": true,

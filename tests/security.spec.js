@@ -1,5 +1,6 @@
-// Security regressions that need a real WordPress: username enumeration and the
-// contact form rate limit. inc/client-ip.php has its own tests in client-ip.test.php.
+// Security regressions that need a real WordPress: username enumeration, login and
+// password reset answers, and the contact form rate limit. inc/client-ip.php has its
+// own tests in client-ip.test.php. tests/mu-plugins/ has the helpers wp-env loads.
 import { test, expect } from '@playwright/test';
 
 // These need wp-env's `admin` user or use up a rate limit, so never run them elsewhere.
@@ -96,6 +97,127 @@ test.describe('administrators keep access to users', () => {
     expect(embedded._embedded.author[0].name).toBe('admin');
     await expect(page.locator('.interface-complementary-area')).toContainText(/Author\s*admin/);
     expect(refused).toEqual([]);
+  });
+});
+
+test.describe('login and password reset do not confirm accounts', () => {
+  test.skip(!isWpEnv, 'wp-env only');
+  test.describe.configure({ mode: 'default' }); // one by one: they share the last caught email
+
+  const EMAIL = 'wordpress@example.com'; // wp-env's admin
+
+  // Everything a visitor can compare. The page repeats the submitted name, so mask that.
+  const submit = async (request, path, form, headers = {}) => {
+    const response = await request.post(path, { form, headers, maxRedirects: 0 });
+    const name = form.log ?? form.user_login;
+    return {
+      status: response.status(),
+      headers: response
+        .headersArray()
+        .filter((h) => !/^(date|expires|content-length|keep-alive)$/i.test(h.name))
+        .map((h) => `${h.name}: ${h.value}`),
+      body: (await response.text()).replaceAll(`value="${name}"`, 'value="NAME"'),
+    };
+  };
+
+  test('failed logins look the same', async ({ request }) => {
+    for (const extra of [{}, { 'interim-login': '1' }]) {
+      const attempt = (log) => submit(request, '/wp-login.php', { log, pwd: 'wrong', ...extra });
+      const known = await attempt('admin');
+      expect(known.status).toBe(200);
+      expect(known.body).toContain('Invalid username, email address or incorrect password.');
+      expect(known.body).toContain('value="NAME"');
+      expect(known.body).toContain("classList.add('shake')");
+      for (const log of ['nobody', EMAIL, 'nobody@example.com']) {
+        expect(await attempt(log), log).toEqual(known);
+      }
+    }
+  });
+
+  test('plugins still get the original login error codes', async ({ request }) => {
+    for (const [log, code] of [
+      ['admin', 'incorrect_password'],
+      ['nobody', 'invalid_username'],
+      ['nobody@example.com', 'invalid_email'],
+    ]) {
+      const response = await request.post('/wp-login.php', { form: { log, pwd: 'wrong' }, headers: { 'X-Test-Login': '1' } });
+      expect(response.headers()['x-test-login-code'], log).toBe(code);
+    }
+  });
+
+  test('harmless messages stay', async ({ request }) => {
+    const text = async (path, form) => (await (form ? request.post(path, { form }) : request.get(path))).text();
+    expect(await text('/wp-login.php', { log: '', pwd: 'x' })).toContain('The username field is empty.');
+    expect(await text('/wp-login.php', { log: 'admin', pwd: '' })).toContain('The password field is empty.');
+    expect(await text('/wp-login.php?loggedout=true')).toContain('You are now logged out.');
+    expect(await text('/wp-login.php?interim-login=1')).toContain('Your session has expired.');
+    expect(await text('/wp-login.php?action=lostpassword', { user_login: '' })).toContain('Please enter a username or email address.');
+    expect(await text('/wp-login.php?action=lostpassword&error=expiredkey')).toContain('Your password reset link has expired.');
+  });
+
+  test('a correct login works', async ({ page }) => {
+    await logIn(page);
+    await expect(page.locator('#wpadminbar')).toBeVisible();
+  });
+
+  test('password resets look the same', async ({ request }) => {
+    for (const [query, extra, target] of [
+      ['', {}, 'wp-login.php?checkemail=confirm'],
+      ['&error=invalidkey', {}, 'wp-login.php?checkemail=confirm'],
+      ['', { redirect_to: '/?sent=1' }, '/?sent=1'],
+    ]) {
+      const reset = (user_login, headers) =>
+        submit(request, `/wp-login.php?action=lostpassword${query}`, { user_login, ...extra }, headers);
+      const known = await reset('admin');
+      expect(known.status).toBe(302);
+      expect(known.headers.find((h) => /^location:/i.test(h))).toMatch(new RegExp(`${target.replace(/[?]/g, '\\?')}$`));
+      for (const user_login of ['nobody', EMAIL, 'nobody@example.com']) {
+        expect(await reset(user_login), user_login).toEqual(known);
+      }
+      expect(await reset('admin', { 'X-Test-Mail': 'fail' }), 'email not sent').toEqual(known);
+    }
+    expect(await (await request.get('/wp-login.php?checkemail=confirm')).text()).toContain('If an account matches');
+  });
+
+  test('only a real account gets the reset email', async ({ request }) => {
+    const lastMail = async () => (await request.get('/?test-mail')).json();
+    const reset = (user_login) => request.post('/wp-login.php?action=lostpassword', { form: { user_login } });
+    await lastMail(); // drop emails from earlier tests
+    await reset('nobody');
+    expect(await lastMail()).toBe(false);
+    for (const user_login of ['admin', EMAIL]) {
+      await reset(user_login);
+      const mail = await lastMail();
+      expect(mail.to).toBe(EMAIL);
+      expect(mail.message).toMatch(/wp-login\.php\?login=admin&key=\w+&action=rp/);
+    }
+  });
+
+  test('application passwords do not confirm accounts', async ({ page, playwright, baseURL }) => {
+    await logIn(page);
+    await page.goto('/wp-admin/post.php?post=1&action=edit');
+    const api = (options) => page.evaluate((o) => window.wp.apiFetch(o), options);
+    const path = '/wp/v2/users/me/application-passwords';
+    const created = await api({ path, method: 'POST', data: { name: `test ${Date.now()}` } });
+    const visitor = await playwright.request.newContext({ baseURL });
+    const call = async (user, password) => {
+      const credentials = Buffer.from(`${user}:${password}`).toString('base64');
+      const headers = { Authorization: `Basic ${credentials}`, 'X-Test-Early-User': '1' };
+      const response = await visitor.get('/wp-json/wp/v2/users/me', { headers });
+      return { status: response.status(), json: await response.json() };
+    };
+    try {
+      const known = await call('admin', 'wrong');
+      expect(known.status).toBe(401);
+      expect(known.json.code).toBe('incorrect_password');
+      for (const user of ['nobody', EMAIL, 'nobody@example.com']) {
+        expect(await call(user, 'wrong'), user).toEqual(known);
+      }
+      expect((await call('admin', created.password)).json.slug).toBe('admin');
+    } finally {
+      await api({ path: `${path}/${created.uuid}`, method: 'DELETE' });
+      await visitor.dispose();
+    }
   });
 });
 

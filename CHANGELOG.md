@@ -11,8 +11,11 @@ Notable changes to this theme. Versions follow [Semantic Versioning](https://sem
   Cloudflare or another proxy must set this constant**, otherwise all visitors share one limit. See
   [Behind a proxy or CDN](docs/WORKFLOW.md#behind-a-proxy-or-cdn).
 - Usernames no longer show in the sitemap, REST embeds, feeds, author links or comment classes, and
-  author URLs answer the same for real and made-up names. The login form can still confirm a
-  username. See [Username privacy](docs/WORKFLOW.md#username-privacy).
+  author URLs answer the same for real and made-up names. See
+  [Username privacy](docs/WORKFLOW.md#username-privacy).
+- The login form, the password reset form and REST application passwords no longer show whether an
+  account exists. If a reset email can't be sent, that is now written to the PHP error log instead of
+  shown on the page.
 
 ### Changed
 

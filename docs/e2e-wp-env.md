@@ -8,9 +8,14 @@ compiles and type-checks but **breaks the rendered page** (a fatal → HTTP 500,
 missing `<title>`, or a JavaScript console error from `src/main.js`).
 
 `tests/security.spec.js` also checks that author URLs, the sitemap, REST and feeds don't
-reveal a username, that an administrator can still use the editor, and that a faked
+reveal a username, that login and password reset answer the same for real and made-up
+accounts, that an administrator can still use the editor, and that a faked
 `X-Forwarded-For` header doesn't get around the contact form limit. It runs only
 against wp-env (`http://localhost:8888`) and is skipped for any other `TEST_URL`.
+
+wp-env also loads `tests/mu-plugins/test-helpers.php`. It catches outgoing email, so the
+tests can check the reset email; open `/?test-mail` to see the last one. Never install it
+on a real site.
 
 ## Why no ACF in the environment
 

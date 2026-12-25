@@ -12,9 +12,12 @@
  *    or list users
  *  - oEmbed author fields, author links and comment classes
  *  - display names in feeds and pages: replaced by the site name when equal to the login
+ *  - the login form, the password reset form and REST application passwords: the same
+ *    answer whether or not the account exists
  *
- * Not covered: wp-login.php still says whether a username exists, and plugins may print
- * user data on their own. See docs/WORKFLOW.md → "Username privacy".
+ * Not covered: response times, the registration form when registration is on, and plugins
+ * that print user data or bring their own login form. See docs/WORKFLOW.md → "Username
+ * privacy".
  */
 defined('ABSPATH') || exit;
 
@@ -53,6 +56,81 @@ add_filter('rest_pre_dispatch', function ($result, WP_REST_Server $server, WP_RE
     }
     return new WP_Error('rest_user_forbidden', __('Authentication required.', 'wp-starter'), ['status' => rest_authorization_required_code()]);
 }, 10, 3);
+
+// ── Login form ───────────────────────────────────────────────────────────────
+// Changes only what wp-login.php shows. wp_signon() and wp_login_failed keep the original
+// error codes for plugins. One shared code matters too: WordPress picks the shake script
+// and whether to keep the typed username from it.
+add_filter('wp_login_errors', function (WP_Error $errors): WP_Error {
+    $revealing = array_intersect(['invalid_username', 'invalid_email', 'incorrect_password', 'authentication_failed'], $errors->get_error_codes());
+    if (!$revealing) {
+        return $errors;
+    }
+    foreach ($revealing as $code) {
+        $errors->remove($code);
+    }
+    // WordPress's own strings, so they are already translated.
+    $neutral = new WP_Error('incorrect_password', sprintf(
+        '%s <a href="%s">%s</a>',
+        __('<strong>Error:</strong> Invalid username, email address or incorrect password.'),
+        esc_url(wp_lostpassword_url()),
+        __('Lost your password?')
+    ));
+    $neutral->merge_from($errors); // messages added by plugins
+    return $neutral;
+}, 20);
+
+// ── Password reset form ──────────────────────────────────────────────────────
+// Runs after retrieve_password() failed and before the page is printed. Failures that
+// depend on the account, a failed email included, end like a successful request. Others,
+// such as an empty field or a plugin's captcha, are still shown.
+add_action('lost_password', function ($errors): void {
+    if (!is_wp_error($errors)) {
+        return;
+    }
+    $revealing = array_intersect(
+        ['invalid_email', 'invalidcombo', 'no_password_reset', 'no_password_key_update', 'retrieve_password_email_failure'],
+        $errors->get_error_codes()
+    );
+    if (!$revealing) {
+        return;
+    }
+    if (in_array('retrieve_password_email_failure', $revealing, true)) {
+        error_log('Password reset email could not be sent. Check the mail setup of this site.');
+    }
+    foreach ($revealing as $code) {
+        $errors->remove($code);
+    }
+    // invalidkey and expiredkey only repeat ?error= from the URL.
+    if (!array_diff($errors->get_error_codes(), ['invalidkey', 'expiredkey'])) {
+        // Same as wp-login.php after a successful request.
+        wp_safe_redirect(!empty($_REQUEST['redirect_to']) ? $_REQUEST['redirect_to'] : 'wp-login.php?checkemail=confirm');
+        exit;
+    }
+}, 0);
+
+add_filter('wp_login_errors', function (WP_Error $errors): WP_Error {
+    if ($errors->get_error_message('confirm') !== '') {
+        $errors->remove('confirm');
+        $errors->add('confirm', sprintf(
+            /* translators: %s: Link to the login page. */
+            __('If an account matches, we sent an email with a link to reset the password. If nothing arrives, check the spam folder and the spelling. Then visit the <a href="%s">login page</a>.', 'wp-starter'),
+            esc_url(wp_login_url())
+        ), 'message');
+    }
+    return $errors;
+});
+
+// ── Application passwords (REST with Basic authentication) ───────────────────
+// Core's check (90) names the reason when another plugin looked up the user before it.
+// Every account gets core's answer for a known one.
+add_filter('rest_authentication_errors', function ($result) {
+    $revealing = ['invalid_username', 'invalid_email', 'application_passwords_disabled_for_user'];
+    if (!is_wp_error($result) || !in_array($result->get_error_code(), $revealing, true)) {
+        return $result;
+    }
+    return new WP_Error('incorrect_password', __('The provided password is an invalid application password.'), ['status' => 401]);
+}, 95);
 
 // ── oEmbed ───────────────────────────────────────────────────────────────────
 add_filter('oembed_response_data', function (array $data): array {

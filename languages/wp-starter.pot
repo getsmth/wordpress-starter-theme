@@ -219,6 +219,12 @@ msgstr ""
 msgid "Authentication required."
 msgstr ""
 
+#. translators: %s: Link to the login page.
+#: inc/user-privacy.php:117
+#, php-format
+msgid "If an account matches, we sent an email with a link to reset the password. If nothing arrives, check the spam folder and the spelling. Then visit the <a href=\"%s\">login page</a>."
+msgstr ""
+
 #: inc/security.php:93
 msgid "Too many login attempts. Try again later."
 msgstr ""

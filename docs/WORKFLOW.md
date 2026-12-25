@@ -93,7 +93,7 @@ These are the **PR gates** (`.github/workflows/pr-checks.yml`, on every PR to
 | Build | `npm run build` | Production build succeeds (exits non-zero on error) |
 | PHP syntax | `php -l` on every file | Parses on PHP 8.1, 8.2, 8.3 and 8.4 |
 | Client IP tests | `npm run test:php` | Trusted-proxy handling and the per-IP rate limit, on PHP 8.1 to 8.4 |
-| E2E smoke | `npm run test:e2e` | Homepage loads in a real WordPress (wp-env) without console errors; usernames stay private, the editor still works and the rate limit holds |
+| E2E smoke | `npm run test:e2e` | Homepage loads in a real WordPress (wp-env) without console errors; usernames stay private, login and password reset don't confirm accounts, the editor still works and the rate limit holds |
 
 Run the whole local pre-flight before pushing:
 
@@ -239,7 +239,7 @@ limit on one must not block the other. The code is in `inc/client-ip.php`; use
 
 ### Username privacy
 
-`inc/user-privacy.php` stops WordPress from showing login names to visitors:
+`inc/user-privacy.php` stops WordPress from showing login names to visitors, or confirming a guess:
 
 | Place | What visitors get |
 |---|---|
@@ -248,15 +248,29 @@ limit on one must not block the other. The code is in `inc/client-ip.php`; use
 | REST `/wp/v2/users`, and authors through `?_embed` | "Authentication required", the same for every ID. Accounts that can edit posts or list users keep access, so the block editor works |
 | Feeds, bylines, core author blocks, comments | The display name, or the site name when the display name is the login name |
 | Author links, comment classes, oEmbed | No author slug |
+| Login form | The same message for an unknown username, an unknown email address and a wrong password |
+| Password reset form | "If an account matches, we sent an email…", whether or not the account exists. Real accounts get the email |
+| REST with application passwords | The same error for unknown accounts and wrong passwords |
+
+Plugins still get WordPress's original error codes from `wp_signon()`, `wp_login_failed` and
+`retrieve_password()`.
+
+**If reset emails don't arrive:** the form no longer says that sending failed, because that would
+confirm the account. The theme writes "Password reset email could not be sent" to the PHP error log
+instead.
 
 **What it does not cover:**
 
-- **The login and password reset forms** (`wp-login.php`) still give a different message for an
-  existing username, so a guess can be confirmed there. Use strong passwords, two-factor login and
-  the login limit (`WPS_LOGIN_RATE_LIMIT`; it does not limit password resets).
+- **Response times.** A failed login takes longer for an existing account, because WordPress checks
+  the password (about 65 ms against 15 ms on a test site), and a reset takes longer while the email
+  is sent. Someone who measures this can still tell. The login limit (`WPS_LOGIN_RATE_LIMIT`) slows
+  that down; it does not limit password resets.
+- **Registration**, when it is turned on. The form has to say that a username or email address is
+  taken. It is off by default in WordPress.
 - **Accounts that can edit posts** can see other users, because the editor needs them.
-- **Plugins** that print user data on their own, such as an SEO plugin's author schema. Check the
-  finished site after adding one.
+- **Plugins** that print user data on their own, such as an SEO plugin's author schema, or that bring
+  their own login or account messages, such as a shop or membership plugin. Check the finished site
+  after adding one.
 - **Names people type themselves**, such as a login name in a post or a display name that is only
   similar to the login. Give each account a display name that differs from its login.
 - **Public user IDs.** REST still shows the numeric author ID of a post, but no name for it.
