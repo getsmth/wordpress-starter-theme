@@ -83,6 +83,8 @@ jobs:
           find . -type d \( -name vendor -o -name node_modules \) -prune -o \
                  -type f -name '*.php' -print0 \
             | xargs -0 -n1 -P4 php -l
+      - name: Client IP and rate limit tests
+        run: php tests/client-ip.test.php
 
   build:
     name: Build assets (Vite)

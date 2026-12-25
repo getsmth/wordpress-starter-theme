@@ -26,6 +26,7 @@ add_action('admin_notices', function (): void {
 $wps_modules = [
     'themer',         // constants, DISALLOW_FILE_EDIT, body classes
     'helpers',        // theme(), field(), get_alt(), social helpers
+    'client-ip',      // wps_client_ip() — used by the security + form-handler rate limits
     'image-helpers',  // image_url, image tag, media-library resolution
     'webp-pipeline',  // auto-WebP companions + <picture> wrap + image-set bg
     'theme-setup',    // supports, image sizes, menus, text-domain, favicon

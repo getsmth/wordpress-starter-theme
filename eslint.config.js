@@ -7,7 +7,7 @@ export default [
   },
   js.configs.recommended,
   {
-    files: ['src/**/*.js', 'blocks/**/*.js', 'bin/**/*.{js,mjs}', '*.js'],
+    files: ['src/**/*.js', 'blocks/**/*.js', 'tests/**/*.js', 'bin/**/*.{js,mjs}', '*.js'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',

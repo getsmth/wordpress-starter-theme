@@ -7,6 +7,10 @@ the class of regression that lint + PHPStan + `vite build` cannot: a change that
 compiles and type-checks but **breaks the rendered page** (a fatal → HTTP 500, a
 missing `<title>`, or a JavaScript console error from `src/main.js`).
 
+`tests/security.spec.js` also checks that author URLs don't reveal a username and that a
+faked `X-Forwarded-For` header doesn't get around the contact form limit. It runs only
+against wp-env (`http://localhost:8888`) and is skipped for any other `TEST_URL`.
+
 ## Why no ACF in the environment
 
 The theme is **ACF-resilient** — `wps_field()` guards `function_exists('get_field')`

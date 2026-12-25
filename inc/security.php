@@ -62,7 +62,8 @@ add_filter('oembed_response_data', function (array $data): array {
 }, 20);
 
 // ── Login rate-limit ─────────────────────────────────────────────────────────
-// Opt-in: define WPS_LOGIN_RATE_LIMIT=true in wp-config.php to enable.
+// Opt-in: define WPS_LOGIN_RATE_LIMIT=true in wp-config.php to enable. Behind a proxy
+// or CDN also set WPS_TRUSTED_PROXIES, or one visitor's failures lock out everyone.
 if (defined('WPS_LOGIN_RATE_LIMIT') && WPS_LOGIN_RATE_LIMIT) {
     // `const` is parse-time and can't live inside an `if`; use define() instead.
     defined('WPS_LOGIN_MAX_ATTEMPTS') || define('WPS_LOGIN_MAX_ATTEMPTS', 5);
@@ -71,8 +72,7 @@ if (defined('WPS_LOGIN_RATE_LIMIT') && WPS_LOGIN_RATE_LIMIT) {
 
     if (!function_exists('wps_login_ip')) {
         function wps_login_ip(): string {
-            $ip = $_SERVER['REMOTE_ADDR'] ?? '';
-            return filter_var($ip, FILTER_VALIDATE_IP) ?: '0.0.0.0';
+            return wps_client_ip(); // inc/client-ip.php — trusted-proxy aware
         }
     }
     if (!function_exists('wps_login_key')) {

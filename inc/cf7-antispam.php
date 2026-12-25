@@ -2,14 +2,14 @@
 /**
  * Contact Form 7 anti-spam — layered, key-free, server-side defence.
  *
- * Crude bot spam (abuse-trade keyword blasts + keyboard-mash gibberish) tends to reach
+ * Crude bot spam (keyword blasts + keyboard-mash gibberish) tends to reach
  * inboxes when forms ship with no content filtering and (commonly) a honeypot field that
  * was never added to the form markup. Adding Google reCAPTCHA would drag a third-party
  * tracker onto a GDPR site, so this module stays purely server-side — no reCAPTCHA, no
  * Akismet, no external calls:
  *
  *   1. wpcf7_spam content filter (below) — flags submissions whose human-typed fields
- *      contain URLs/BBCode links, known abuse/spam keywords, or long keyboard-mash
+ *      contain URLs/BBCode links, known spam keywords, or long keyboard-mash
  *      gibberish tokens. Flagged submissions are NOT emailed; CF7 (and Flamingo, if
  *      installed) still log them under "spam" so nothing is silently lost and tuning
  *      stays visible.
@@ -17,8 +17,16 @@
  *      (e.g. a tripped honeypot) is left untouched.
  *
  * GENERIC by design — no site-specific copy or hardcoded form IDs. Everything is
- * tunable via filters (see below) or via Settings → Discussion → "Disallowed Comment
- * Keys", which is folded into the blocklist automatically.
+ * tunable via filters (see below).
+ *
+ * The built-in keyword list is short and neutral on purpose. Add the terms your site
+ * needs privately, outside the theme code, in any of these places:
+ *   - wp-config.php: define('WPS_ANTISPAM_KEYWORDS', ['first term', 'second term']);
+ *     (a comma-separated string works too)
+ *   - Settings → Discussion → "Disallowed Comment Keys", one term per line
+ *   - the `wps_antispam_keywords` filter, which can also remove built-in terms
+ * Matching ignores case and finds a term anywhere in the text, also inside longer words,
+ * so avoid very short terms.
  *
  * Field keys default to the CF7 `your-*` convention but are fully filterable, so
  * non-default forms work without editing this file:
@@ -31,8 +39,8 @@
  *   - `wps_antispam_link_fields`     — narrative fields where one plain URL is tolerated
  *                                       but BBCode links or 2+ URLs are spam (default:
  *                                       your-message).
- *   - `wps_antispam_keywords`        — lowercased blocklist terms (curated defaults +
- *                                       Disallowed Comment Keys).
+ *   - `wps_antispam_keywords`        — blocklist terms (built-in defaults +
+ *                                       WPS_ANTISPAM_KEYWORDS + Disallowed Comment Keys).
  *   - `wps_antispam_gibberish_fields`— fields scanned for keyboard-mash tokens (default:
  *                                       your-name/your-message).
  */
@@ -164,36 +172,32 @@ if (!function_exists('wps_antispam_scan')) {
 
 if (!function_exists('wps_antispam_keywords')) {
     /**
-     * Blocklist = curated defaults + WP "Disallowed Comment Keys" + `wps_antispam_keywords`.
-     * All lowercased. Abuse-trade acronyms have no legitimate use and are blocked outright.
+     * Blocklist = built-in defaults + WPS_ANTISPAM_KEYWORDS + WP "Disallowed Comment
+     * Keys", then the `wps_antispam_keywords` filter. Always returned lowercased.
      *
      * @return string[]
      */
     function wps_antispam_keywords(): array {
-        $defaults = [
-            // CSAM / abuse trade — block outright (incl. a Cyrillic-homoglyph variant)
-            'opva', 'pthc', 'ртнс', 'ptsc', 'hurtcore', 'collection no pay',
-            // pharma / adult / gambling / finance spam
-            'viagra', 'cialis', 'casino', 'porn', 'sex video', 'escort', 'payday loan',
-            'crypto wallet', 'forex signals',
+        $keywords = [
+            // finance / gambling spam
+            'casino', 'payday loan', 'crypto wallet', 'forex signals',
             // SEO / link-spam pitches
             'buy followers', 'rank your site', 'cheap backlinks', 'mass email', 'bulk email',
         ];
 
+        // Private additions from wp-config.php.
+        $custom   = defined('WPS_ANTISPAM_KEYWORDS') ? constant('WPS_ANTISPAM_KEYWORDS') : [];
+        $keywords = array_merge($keywords, is_string($custom) ? explode(',', $custom) : (array) $custom);
+
         // Fold in WP "Disallowed Comment Keys" (Settings → Discussion) so the blocklist
         // can be extended from the admin without touching code.
-        $extra = (string) get_option('disallowed_keys', '');
-        if ($extra !== '') {
-            foreach ((array) preg_split('~\R~', $extra) as $line) {
-                $line = trim((string) $line);
-                if ($line !== '') {
-                    $defaults[] = function_exists('mb_strtolower') ? mb_strtolower($line, 'UTF-8') : strtolower($line);
-                }
-            }
-        }
+        $keywords = array_merge($keywords, (array) preg_split('~\R~', (string) get_option('disallowed_keys', '')));
 
-        $list = apply_filters('wps_antispam_keywords', $defaults);
-        return array_values(array_unique(array_filter(array_map('strval', (array) $list))));
+        $list = array_map(static function ($keyword): string {
+            $keyword = trim((string) $keyword);
+            return function_exists('mb_strtolower') ? mb_strtolower($keyword, 'UTF-8') : strtolower($keyword);
+        }, (array) apply_filters('wps_antispam_keywords', $keywords));
+        return array_values(array_unique(array_filter($list)));
     }
 }
 

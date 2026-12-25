@@ -105,11 +105,16 @@ Then open <http://localhost:8888> (`admin` / `password`).
 |---|---|
 | `npm run dev` | Rebuild on change |
 | `npm run build` | Production build |
-| `npm run check:all` | Template guardrail, linters, PHPStan and build (run `composer install` first) |
+| `npm run check:all` | Template guardrail, linters, PHPStan, PHP tests and build (run `composer install` first) |
 | `npm run test:e2e` | Playwright smoke test against wp-env |
 | `npm run fonts` | Download the self-hosted font files again |
 
 The smoke test runs without ACF Pro, so it covers the page shell and assets but not the ACF blocks.
+
+### Behind Cloudflare or another proxy
+
+Set `WPS_TRUSTED_PROXIES` in `wp-config.php`. Without it, all visitors share one rate limit on the
+contact form and login. See [Behind a proxy or CDN](docs/WORKFLOW.md#behind-a-proxy-or-cdn).
 
 ### Structure
 
@@ -129,6 +134,8 @@ tools/ops/         optional maintenance endpoints and database sync
 2. Optionally replace the `wp-starter` text domain and the `wps_` / `WPS_` prefix.
 3. Set the languages in `inc/i18n.php` and the fonts in `inc/fonts.php` and `bin/vendor-fonts.sh`.
 4. Delete the blocks, modules and demo templates you don't need.
+5. If you use Contact Form 7, add your own spam terms privately with `WPS_ANTISPAM_KEYWORDS` in
+   `wp-config.php`; the built-in list is short. See `inc/cf7-antispam.php`.
 
 More detail: [building blocks](docs/BLOCKS.md), [workflow and deployment](docs/WORKFLOW.md),
 [end-to-end tests](docs/e2e-wp-env.md), [changelog](CHANGELOG.md).

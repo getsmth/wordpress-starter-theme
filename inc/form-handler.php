@@ -4,7 +4,7 @@
  *
  * Security baseline:
  *  - Nonce-per-action (use wps_form_check_nonce in custom handlers)
- *  - Per-IP rate limit via transients, X-Forwarded-For-aware
+ *  - Per-IP rate limit via transients (address from wps_client_ip(), inc/client-ip.php)
  *  - CRLF-safe email headers
  *  - Honeypot field check (`hp`)
  *  - Optional reCAPTCHA v3 verification (no-op when keys unset)
@@ -26,22 +26,6 @@ add_action('wp_ajax_wps_contact',        'wps_handle_contact');
 add_action('wp_ajax_nopriv_wps_contact', 'wps_handle_contact');
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
-
-/**
- * Resolve the client IP. Honours X-Forwarded-For (leftmost non-private)
- * for projects behind a proxy / CDN — falls back to REMOTE_ADDR.
- */
-function wps_client_ip(): string {
-    if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-        foreach (array_map('trim', explode(',', (string) $_SERVER['HTTP_X_FORWARDED_FOR'])) as $ip) {
-            if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-                return $ip;
-            }
-        }
-    }
-    $remote = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
-    return filter_var($remote, FILTER_VALIDATE_IP) ?: '0.0.0.0';
-}
 
 function wps_safe_email_header(string $email): string {
     return str_replace(["\r", "\n", "%0a", "%0d"], '', sanitize_email($email));

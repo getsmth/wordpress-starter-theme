@@ -25,12 +25,13 @@
     "scaffold": "php bin/scaffold-block.php",
     "fonts": "bash bin/vendor-fonts.sh",
     "test": "playwright test",
+    "test:php": "php tests/client-ip.test.php",
     "test:ui": "playwright test --ui",
     "test:e2e": "TEST_URL=http://localhost:8888 playwright test",
     "env:start": "wp-env start",
     "env:stop": "wp-env stop",
     "lighthouse": "lhci autorun --config=lighthouserc.cjs",
-    "check:all": "npm run lint:acf-first && npm run lint && npm run build"
+    "check:all": "npm run lint:acf-first && npm run lint && npm run test:php && npm run build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -2,6 +2,20 @@
 
 Notable changes to this theme. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Security
+
+- The contact form and login limits no longer trust an `X-Forwarded-For` header sent by the visitor.
+  It is read only when the request comes from a proxy listed in `WPS_TRUSTED_PROXIES`. **Sites behind
+  Cloudflare or another proxy must set this constant**, otherwise all visitors share one limit. See
+  [Behind a proxy or CDN](docs/WORKFLOW.md#behind-a-proxy-or-cdn).
+
+### Changed
+
+- The Contact Form 7 spam filter ships with a shorter, neutral keyword list. Sites can add their own
+  terms with `WPS_ANTISPAM_KEYWORDS` in `wp-config.php`.
+
 ## 0.5.2 — Initial public release
 
 First public version. It includes:

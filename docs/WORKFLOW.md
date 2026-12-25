@@ -92,12 +92,13 @@ These are the **PR gates** (`.github/workflows/pr-checks.yml`, on every PR to
 | PHPStan | `composer phpstan` | PHP static analysis (`phpstan/phpstan` + `phpstan-wordpress`, ACF Pro stubs) |
 | Build | `npm run build` | Production build succeeds (exits non-zero on error) |
 | PHP syntax | `php -l` on every file | Parses on PHP 8.1, 8.2, 8.3 and 8.4 |
-| E2E smoke | `npm run test:e2e` | Homepage loads in a real WordPress (wp-env) without console errors |
+| Client IP tests | `npm run test:php` | Trusted-proxy handling and the per-IP rate limit, on PHP 8.1 to 8.4 |
+| E2E smoke | `npm run test:e2e` | Homepage loads in a real WordPress (wp-env) without console errors; usernames and the rate limit stay protected |
 
 Run the whole local pre-flight before pushing:
 
 ```bash
-npm run check:all   # acf-first → eslint → stylelint → phpstan → build
+npm run check:all   # acf-first → eslint → stylelint → phpstan → client IP tests → build
 ```
 
 PHPStan baseline lives in `phpstan-baseline.neon`; regenerate it deliberately
@@ -201,6 +202,41 @@ server, `GET /?wps-deploy-status=1&token=<token>` returns JSON comparing live
 files to the just-built manifest. The smoke job uses it; omit the token and the
 drift check is skipped (the marker check still runs).
 
+### Behind a proxy or CDN
+
+The contact form and the optional login limit count attempts per IP address. By default
+that is the address of the connection itself (`REMOTE_ADDR`). Headers such as
+`X-Forwarded-For` are ignored, because any visitor can send them.
+
+**If the site is behind Cloudflare, another CDN, a load balancer or a reverse proxy, list
+its addresses in `wp-config.php`.** Otherwise all visitors appear to come from the proxy
+and share one limit: a few messages, or one person's failed logins, block everyone.
+
+```php
+define('WPS_TRUSTED_PROXIES', [
+    '203.0.113.10',    // one address
+    '198.51.100.0/24', // or a range, IPv4 or IPv6
+    '2001:db8::/32',
+]);
+```
+
+- **Cloudflare:** add every range from <https://www.cloudflare.com/ips/>, IPv4 and IPv6,
+  and check that page now and then for changes.
+- **Several proxies in a row** (for example Cloudflare, then nginx on the same server):
+  list all of them, including the local one (`127.0.0.1`, or your Docker network).
+- **Other proxies** must append the visitor's address to `X-Forwarded-For`. Most do. In
+  nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Other headers,
+  such as `CF-Connecting-IP`, are not read.
+- **The web server already restores the visitor's address** (Apache `mod_remoteip`, nginx
+  `real_ip`, many managed hosts): leave the constant out, `REMOTE_ADDR` is already right.
+  Make sure that setup trusts only your proxy.
+- List only proxies you use. Anyone who can connect from a listed address can choose the
+  IP the limits see. Invalid entries and `/0` ranges are ignored.
+
+To check it, submit the form from two networks, such as Wi-Fi and mobile data. Reaching the
+limit on one must not block the other. The code is in `inc/client-ip.php`; use
+`wps_client_ip()` in your own handlers instead of reading headers.
+
 ---
 
 ## 6. Release & versioning
@@ -234,7 +270,7 @@ composer phpstan   # PHP static analysis
 npm test           # Playwright
 
 # pre-push pre-flight
-npm run check:all   # acf-first → eslint → stylelint → phpstan → build
+npm run check:all   # acf-first → eslint → stylelint → phpstan → client IP tests → build
 
 # stage → local DB pull (see tools/ops/README.md)
 cd tools/ops && ./db.sh pull
